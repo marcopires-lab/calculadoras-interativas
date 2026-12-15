@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Juros Embutidos – Educação Financeira Crítica</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --danger-text: #991b1b;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --success-text: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: var(--card);
+      max-width: 540px;
+      width: 100%;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    .header {
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      color: var(--primary);
+      margin: 0 0 6px 0;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+      display: block;
+      margin-top: 2px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Botões de seleção rápida de investimento */
+    .preset-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      padding: 8px 6px;
+      background-color: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+      transition: all 0.2s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .preset-btn.active {
+      background-color: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-calc, .btn-clear {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-calc {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-calc:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-clear {
+      background-color: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-clear:hover {
+      background-color: #cbd5e1;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 10px;
+      background-color: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      background: white;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .metric-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .summary-list {
+      font-size: 0.88rem;
+      color: var(--text);
+      margin: 10px 0 14px 0;
+      padding-left: 18px;
+      line-height: 1.5;
+    }
+
+    .verdict {
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .verdict-headline {
+      display: block;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .verdict.danger {
+      background-color: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .verdict.success {
+      background-color: var(--success-bg);
+      border: 1.5px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 0.88rem;
+      margin-top: 10px;
+      display: none;
+      font-weight: 500;
+    }
+
+    @media (max-width: 480px) {
+      .row, .metrics, .btn-group, .preset-group {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Descubra os Juros Embutidos</h1>
+    <p>Ferramenta didática para revelar a taxa real escondida no parcelamento anunciado como "sem juros" frente ao desconto à vista.</p>
+  </div>
+
+  <div class="form-group">
+    <label for="valorVista">
+      Valor à vista com desconto (R$)
+      <span class="hint">Digite apenas os números; os centavos são preenchidos automaticamente.</span>
+    </label>
+    <input type="text" id="valorVista" inputmode="numeric" placeholder="0,00" value="0,00" oninput="mascaraDecimal(this)">
+  </div>
+
+  <div class="row">
+    <div class="form-group">
+      <label for="parcelas">
+        Quantidade de parcelas
+        <span class="hint">Número de meses (n).</span>
+      </label>
+      <input type="number" id="parcelas" step="1" min="0" max="360" placeholder="0" value="0">
+    </div>
+
+    <div class="form-group">
+      <label for="valorParcela">
+        Valor de cada parcela (R$)
+        <span class="hint">Prestação mensal fixa (PMT).</span>
+      </label>
+      <input type="text" id="valorParcela" inputmode="numeric" placeholder="0,00" value="0,00" oninput="mascaraDecimal(this)">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="taxaBenchmark">
+      Rendimento líquido do investimento (% ao mês)
+      <span class="hint">Escolha uma referência popular ou digite a taxa líquida onde seu dinheiro ficaria aplicado:</span>
+    </label>
+    <div class="preset-group">
+      <button type="button" class="preset-btn" id="btn-poupanca" onclick="selecionarInvestimento('0,55', 'Poupança', this)">
+        Poupança<br><small>~0,55% a.m.</small>
+      </button>
+      <button type="button" class="preset-btn active" id="btn-selic" onclick="selecionarInvestimento('0,85', 'Tesouro Selic / CDB 100% CDI', this)">
+        Tesouro Selic / CDI<br><small>~0,85% a.m.</small>
+      </button>
+      <button type="button" class="preset-btn" id="btn-outro" onclick="selecionarInvestimento('', 'sua aplicação', this)">
+        Outra Taxa<br><small>Digitar % a.m.</small>
+      </button>
+    </div>
+    <input type="text" id="taxaBenchmark" inputmode="numeric" placeholder="0,85" value="0,85" oninput="aoDigitarTaxa(this)">
+  </div>
+
+  <div class="btn-group">
+    <button type="button" class="btn-calc" onclick="calcularJuros()">Calcular Taxa Embutida</button>
+    <button type="button" class="btn-clear" onclick="limparCampos()">Limpar</button>
+  </div>
+  <div id="erro" class="error-msg"></div>
+
+  <div id="resultado" class="result-box">
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-title">Taxa Efetiva Mensal</div>
+        <div class="metric-value" id="taxaMensal">0,00% a.m.</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Taxa Efetiva Anual</div>
+        <div class="metric-value" id="taxaAnual">0,00% a.a.</div>
+      </div>
+    </div>
+
+    <ul class="summary-list" id="detalhes"></ul>
+    <div id="veredito" class="verdict"></div>
+  </div>
+</div>
+
+<script>
+  let nomeInvestimentoAtual = 'Tesouro Selic / CDB 100% CDI';
+
+  function selecionarInvestimento(taxa, nome, botaoClicado) {
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+    botaoClicado.classList.add('active');
+    nomeInvestimentoAtual = nome;
+
+    const campoTaxa = document.getElementById('taxaBenchmark');
+    if (taxa !== '') {
+      campoTaxa.value = taxa;
+    } else {
+      campoTaxa.value = '0,00';
+      campoTaxa.focus();
+    }
+  }
+
+  function aoDigitarTaxa(campo) {
+    mascaraDecimal(campo);
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('btn-outro').classList.add('active');
+    nomeInvestimentoAtual = 'sua aplicação';
+  }
+
+  function mascaraDecimal(campo) {
+    let apenasDigitos = campo.value.replace(/\D/g, '');
+    if (apenasDigitos === '') {
+      campo.value = '0,00';
+      return;
+    }
+    let numero = parseInt(apenasDigitos, 10) / 100;
+    campo.value = numero.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function lerValorFormatado(idCampo) {
+    const texto = document.getElementById(idCampo).value;
+    if (!texto) return NaN;
+    const limpo = texto.replace(/\./g, '').replace(',', '.');
+    return parseFloat(limpo);
+  }
+
+  function formatarMoeda(valor) {
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function formatarPorcentagem(valor) {
+    return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+  }
+
+  function limparCampos() {
+    document.getElementById('valorVista').value = '0,00';
+    document.getElementById('parcelas').value = '0';
+    document.getElementById('valorParcela').value = '0,00';
+    document.getElementById('erro').style.display = 'none';
+    document.getElementById('resultado').style.display = 'none';
+  }
+
+  // Resolve PV = PMT * [1 - (1 + i)^(-n)] / i pelo método da Bisseção
+  function encontrarTaxaMensal(pv, pmt, n) {
+    const totalParcelado = pmt * n;
+    if (Math.abs(totalParcelado - pv) < 1e-6) return 0;
+
+    let low = 0.0000001;
+    let high = 5.0;
+    let mid = 0;
+
+    for (let iter = 0; iter < 100; iter++) {
+      mid = (low + high) / 2;
+      const pvCalculado = pmt * (1 - Math.pow(1 + mid, -n)) / mid;
+
+      if (Math.abs(pvCalculado - pv) < 1e-9) {
+        return mid;
+      }
+
+      if (pvCalculado > pv) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    return mid;
+  }
+
+  function calcularJuros() {
+    const pv = lerValorFormatado('valorVista');
+    const n = parseInt(document.getElementById('parcelas').value, 10);
+    const pmt = lerValorFormatado('valorParcela');
+    const benchmarkMensal = lerValorFormatado('taxaBenchmark') || 0;
+
+    const erroDiv = document.getElementById('erro');
+    const resDiv = document.getElementById('resultado');
+
+    erroDiv.style.display = 'none';
+    resDiv.style.display = 'none';
+
+    if (isNaN(pv) || isNaN(n) || isNaN(pmt) || pv <= 0 || n < 1 || pmt <= 0) {
+      erroDiv.textContent = 'Por favor, preencha valores válidos maiores que zero para o valor à vista, parcelas e valor da parcela.';
+      erroDiv.style.display = 'block';
+      return;
+    }
+
+    const totalParcelado = pmt * n;
+
+    if (totalParcelado < pv) {
+      erroDiv.textContent = 'A soma das parcelas (' + formatarMoeda(totalParcelado) + ') é menor que o valor à vista (' + formatarMoeda(pv) + '). Não há juros embutidos (há desconto no parcelamento).';
+      erroDiv.style.display = 'block';
+      return;
+    }
+
+    const iMensalDecimal = encontrarTaxaMensal(pv, pmt, n);
+    const iAnualDecimal = Math.pow(1 + iMensalDecimal, 12) - 1;
+
+    const iMensalPct = iMensalDecimal * 100;
+    const iAnualPct = iAnualDecimal * 100;
+    const jurosTotaisReais = totalParcelado - pv;
+    const descontoRealPct = ((totalParcelado - pv) / totalParcelado) * 100;
+
+    document.getElementById('taxaMensal').textContent = formatarPorcentagem(iMensalPct) + ' a.m.';
+    document.getElementById('taxaAnual').textContent = formatarPorcentagem(iAnualPct) + ' a.a.';
+
+    document.getElementById('detalhes').innerHTML = `
+      <li><strong>Total pago a prazo:</strong> ${formatarMoeda(totalParcelado)} (${n}x de ${formatarMoeda(pmt)})</li>
+      <li><strong>Custo financeiro oculto:</strong> ${formatarMoeda(jurosTotaisReais)} (equivale a abrir mão de ${formatarPorcentagem(descontoRealPct)} de desconto)</li>
+    `;
+
+    const vereditoDiv = document.getElementById('veredito');
+    if (iMensalPct === 0) {
+      vereditoDiv.className = 'verdict success';
+      vereditoDiv.innerHTML = `
+        <span class="verdict-headline">COMPRAR A PRAZO É MELHOR</span>
+        O parcelamento é realmente sem juros (0,00% a.m.). Se você possui o valor total, vale a pena parcelar e deixar o dinheiro rendendo em <strong>${nomeInvestimentoAtual}</strong> (${formatarPorcentagem(benchmarkMensal)} a.m.).
+      `;
+    } else if (iMensalPct > benchmarkMensal) {
+      vereditoDiv.className = 'verdict danger';
+      vereditoDiv.innerHTML = `
+        <span class="verdict-headline">COMPRAR À VISTA É MELHOR</span>
+        Os juros embutidos de <strong>${formatarPorcentagem(iMensalPct)} a.m.</strong> (${formatarPorcentagem(iAnualPct)} a.a.) são <strong>maiores</strong> que o rendimento líquido de <strong>${nomeInvestimentoAtual}</strong> (${formatarPorcentagem(benchmarkMensal)} a.m.). Caso tenha o recurso disponível, pague à vista para aproveitar o desconto.
+      `;
+    } else {
+      vereditoDiv.className = 'verdict success';
+      vereditoDiv.innerHTML = `
+        <span class="verdict-headline">COMPRAR A PRAZO É MELHOR</span>
+        Os juros embutidos de <strong>${formatarPorcentagem(iMensalPct)} a.m.</strong> (${formatarPorcentagem(iAnualPct)} a.a.) são <strong>menores</strong> que o rendimento líquido de <strong>${nomeInvestimentoAtual}</strong> (${formatarPorcentagem(benchmarkMensal)} a.m.). Vale a pena parcelar e manter o dinheiro rendendo investido.
+      `;
+    }
+
+    resDiv.style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
