@@ -1,0 +1,3010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Marco Aurélio Pires — PROFMAT/UFMT">
+  <meta name="description" content="Suíte Digital de Financiamentos (SAC, Tabela Price e Amortização Extraordinária) — Produto Educacional PROFMAT/UFMT.">
+  <title>Financiamentos: SAC, Price e Amortização | PROFMAT/UFMT</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & VARIÁVEIS SEMÂNTICAS (SEM DEPENDÊNCIAS EXTERNAS)
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f6fa;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+
+      /* Paleta estrita solicitada */
+      --navy: #1e3a8a;         /* Tabela Price / Total pago amortizado / Reduzir Parcela */
+      --navy-hover: #172554;
+      --navy-soft: #eff6ff;
+      --orange: #ea580c;       /* Sistema SAC */
+      --orange-soft: #fff7ed;
+      --gray: #64748b;         /* Contrato Original */
+      --gray-light: #94a3b8;
+      --gray-soft: #f8fafc;
+      --green: #15803d;        /* Economia, redução de parcela, meses eliminados */
+      --green-bar: #16a34a;
+      --green-soft: #dcfce7;
+      --green-row: #ecfdf5;
+      --yellow-bar: #eab308;   /* Valor Financiado (Principal) fixo nas barras */
+      --yellow-border: #ca8a04;
+      --yellow-text: #422006;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --font: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font);
+      background-color: var(--bg-page);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       2. CABEÇALHO E NAVEGAÇÃO EM ABAS DE NAVEGADOR (HORIZONTAL)
+       ========================================================================== */
+    .site-header {
+      background-color: var(--navy);
+      color: #ffffff;
+      padding-top: 1rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header-titles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1.25rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .header-titles h1 {
+      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .header-subtitle {
+      font-size: 0.88rem;
+      color: #dbeafe;
+      font-weight: 500;
+    }
+
+    /* Barra de abas estilo navegador conectada à borda inferior */
+    .browser-tabs-outer {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .browser-tabs-outer::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      text-decoration: none;
+      white-space: nowrap;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.6rem 1.15rem;
+      border-radius: 10px 10px 0 0;
+      color: #dbeafe;
+      background-color: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: none;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-tab:hover {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .nav-tab.active,
+    .nav-tab.active:hover {
+      background-color: var(--bg-page);
+      color: var(--navy);
+      border-color: var(--bg-page);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       3. CONTAINER PRINCIPAL E ABAS INTERNAS LADO A LADO
+       ========================================================================== */
+    .main-wrap {
+      max-width: 1360px;
+      width: 100%;
+      margin: 1.25rem auto 2.5rem;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadePanel 0.18s ease;
+    }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. CARDS, FORMULÁRIOS E BOTÕES
+       ========================================================================== */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-heading {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .form-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      align-items: start;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-width: 0;
+    }
+
+    .form-group label {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      color: var(--text-subtle);
+      min-height: 1.05rem;
+    }
+
+    .field-hint.accent {
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .money-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: #ffffff;
+      overflow: hidden;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+
+    .money-wrap:focus-within {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+    }
+
+    .money-prefix {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 0.65rem;
+      background-color: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-right: 1px solid var(--border-strong);
+      user-select: none;
+    }
+
+    .money-wrap input {
+      border: none;
+      outline: none;
+      width: 100%;
+      padding: 0.6rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      background: transparent;
+      min-width: 0;
+    }
+
+    .rate-row {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    input.std-input,
+    select.std-select {
+      width: 100%;
+      padding: 0.6rem 0.7rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+      background-color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.16s, box-shadow 0.16s;
+      min-width: 0;
+    }
+
+    input.std-input:focus,
+    select.std-select:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+    }
+
+    .rate-row select.std-select {
+      width: 112px;
+      flex-shrink: 0;
+      font-weight: 500;
+      font-size: 0.86rem;
+      padding: 0.6rem 0.45rem;
+    }
+
+    .btn-primary {
+      background-color: var(--navy);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 1.2rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.16s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--navy-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-toggle {
+      background-color: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-toggle:hover {
+      background-color: #e2e8f0;
+    }
+
+    .btn-toggle.active {
+      background-color: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .btn-toggle.active-orange {
+      background-color: var(--orange);
+      color: #ffffff;
+      border-color: var(--orange);
+    }
+
+    .btn-toggle.active-gray {
+      background-color: var(--gray);
+      color: #ffffff;
+      border-color: var(--gray);
+    }
+
+    .btn-toggle.active-green {
+      background-color: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .btn-add-extra {
+      background-color: var(--navy-soft);
+      color: var(--navy);
+      border: 1px dashed #93c5fd;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.95rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn-add-extra:hover {
+      background-color: #dbeafe;
+      border-color: var(--navy);
+    }
+
+    .btn-remove {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      width: 38px;
+      height: 39px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-remove:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .inline-alert {
+      display: none;
+      padding: 0.7rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      margin-top: 0.75rem;
+      border-left: 4px solid;
+    }
+
+    .inline-alert.show {
+      display: block;
+    }
+
+    .inline-alert.warn {
+      background-color: #fffbeb;
+      border-color: #d97706;
+      color: #92400e;
+    }
+
+    .inline-alert.error {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      background-color: #f8fafc;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-subtle);
+      font-size: 0.92rem;
+    }
+
+    /* ==========================================================================
+       5. ABA 1 — CARDS LADO A LADO (PRICE À ESQUERDA, SAC À DIREITA)
+       ========================================================================== */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .summary-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--navy);
+    }
+
+    .summary-card.sac {
+      border-top-color: var(--orange);
+    }
+
+    .summary-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-card-head h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .summary-card.sac .summary-card-head h3 {
+      color: var(--orange);
+    }
+
+    .pill {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-navy {
+      background-color: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    .pill-orange {
+      background-color: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    .pill-gray {
+      background-color: #f1f5f9;
+      color: var(--gray);
+    }
+
+    .pill-green {
+      background-color: var(--green-soft);
+      color: var(--green);
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      font-size: 0.91rem;
+    }
+
+    .kv-label {
+      color: var(--text-muted);
+    }
+
+    .kv-val {
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kv-row.emphasis {
+      padding-top: 0.45rem;
+      margin-top: 0.15rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .kv-row.emphasis .kv-val {
+      font-size: 1rem;
+      color: var(--navy);
+    }
+
+    .summary-card.sac .kv-row.emphasis .kv-val {
+      color: var(--orange);
+    }
+
+    .analysis-box {
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--green);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.2rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.92rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* ==========================================================================
+       6. GRÁFICOS SVG, TOOLTIP E CONSULTA DE PARCELA ESPECÍFICA
+       ========================================================================== */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+    }
+
+    .svg-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background-color: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      padding: 0.55rem 0.8rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24);
+      z-index: 20;
+      display: none;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-tooltip.visible {
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem 1.3rem;
+      margin-top: 0.4rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .lookup-bar {
+      margin-top: 0.95rem;
+      padding: 0.8rem 1rem;
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.7rem 1rem;
+    }
+
+    .lookup-input-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .lookup-input-group label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .lookup-input-group input {
+      width: 88px;
+      padding: 0.42rem 0.6rem;
+      text-align: center;
+    }
+
+    .lookup-readout {
+      flex: 1;
+      min-width: 240px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.9rem;
+    }
+
+    /* ==========================================================================
+       7. ABA 2 — AMORTIZAÇÕES EXTRAORDINÁRIAS E 3 CARDS RETANGULARES ALINHADOS
+       ========================================================================== */
+    .extras-block {
+      margin-top: 1rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .extras-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .extras-head h3 {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .extras-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .extra-row-item {
+      display: grid;
+      grid-template-columns: 200px 1fr auto;
+      gap: 0.75rem;
+      align-items: end;
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+    }
+
+    .rect-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .rect-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--gray);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .rect-card.accent-gray { border-left-color: var(--gray); }
+    .rect-card.accent-navy { border-left-color: var(--navy); }
+    .rect-card.accent-green { border-left-color: var(--green); }
+
+    .rect-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rect-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .rect-card.accent-gray .rect-title { color: #334155; }
+    .rect-card.accent-navy .rect-title { color: var(--navy); }
+    .rect-card.accent-green .rect-title { color: var(--green); }
+
+    /* Grade fixa 2x3 para manter posições rigorosamente idênticas nos 3 cards */
+    .rect-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem 1.25rem;
+    }
+
+    .rect-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+      min-width: 0;
+    }
+
+    .rect-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .rect-value {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .rect-sub {
+      font-size: 0.79rem;
+      color: var(--text-subtle);
+      line-height: 1.3;
+    }
+
+    .text-green { color: var(--green) !important; }
+    .text-gray { color: var(--gray) !important; }
+
+    /* ==========================================================================
+       8. GRÁFICO DE BARRAS 100% EMPILHADAS
+       ========================================================================== */
+    .stacked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+      margin-top: 0.65rem;
+    }
+
+    .stacked-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .stacked-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.4rem 0.9rem;
+      font-size: 0.9rem;
+    }
+
+    .stacked-name {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stacked-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stacked-track {
+      width: 100%;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      background-color: #e2e8f0;
+      border: 1px solid #cbd5e1;
+    }
+
+    .stacked-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      padding: 0 0.45rem;
+      font-variant-numeric: tabular-nums;
+      transition: width 0.3s ease;
+    }
+
+    .seg-gray { background-color: var(--gray); }
+    .seg-navy { background-color: var(--navy); }
+    .seg-green { background-color: var(--green-bar); }
+    .seg-yellow {
+      background-color: var(--yellow-bar);
+      color: var(--yellow-text);
+      border-right: 1px solid var(--yellow-border);
+    }
+
+    .extra-total-banner {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.7rem 1rem;
+      background-color: var(--green-row);
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid var(--green);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      color: #14532d;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .extra-total-banner.show {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem 1rem;
+    }
+
+    .stale-notice {
+      display: none;
+      margin-top: 0.7rem;
+      padding: 0.55rem 0.9rem;
+      background-color: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      color: #92400e;
+      font-weight: 500;
+    }
+
+    .stale-notice.show {
+      display: block;
+    }
+
+    .bar-note {
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       9. TABELAS (SEM SCROLL HORIZONTAL NO DESKTOP)
+       ========================================================================== */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    table.fin-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.fin-table thead th {
+      background-color: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      padding: 0.65rem 0.55rem;
+      text-align: right;
+      border-bottom: 2px solid var(--border-strong);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    table.fin-table thead th:first-child,
+    table.fin-table tbody td:first-child,
+    table.fin-table tfoot td:first-child {
+      text-align: center;
+    }
+
+    table.fin-table tbody td {
+      padding: 0.5rem 0.55rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    table.fin-table tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    table.fin-table tbody tr.extra-highlight {
+      background-color: var(--green-row) !important;
+      font-weight: 700;
+    }
+
+    table.fin-table tbody tr.extra-highlight td.extra-amt {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    table.fin-table tbody tr.ellipsis-row td {
+      text-align: center;
+      color: var(--text-subtle);
+      font-style: italic;
+      background-color: #f1f5f9;
+      padding: 0.55rem;
+    }
+
+    table.fin-table tfoot td {
+      background-color: #e2e8f0;
+      font-weight: 700;
+      color: var(--text);
+      padding: 0.65rem 0.55rem;
+      text-align: right;
+      border-top: 2px solid #94a3b8;
+    }
+
+    .table-footnote {
+      margin-top: 0.55rem;
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+    }
+
+    /* ==========================================================================
+       10. RODAPÉ INSTITUCIONAL
+       ========================================================================== */
+    .site-footer {
+      margin-top: auto;
+      background-color: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 1.2rem 1rem;
+      text-align: center;
+      font-size: 0.81rem;
+      color: var(--text-subtle);
+      line-height: 1.6;
+    }
+
+    .site-footer strong {
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVIDADE (SCROLL HORIZONTAL APENAS EM TELAS PEQUENAS)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .form-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .rect-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .main-wrap {
+        padding: 0 12px;
+      }
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .extra-row-item {
+        grid-template-columns: 1fr;
+      }
+      .rect-grid {
+        grid-template-columns: 1fr;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      table.fin-table {
+        min-width: 640px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO E ABAS DE NAVEGAÇÃO (ESTILO NAVEGADOR) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-titles">
+        <h1>Financiamentos: SAC, Price e Amortização</h1>
+        <span class="header-subtitle">Suíte Digital — Produto Educacional PROFMAT/UFMT</span>
+      </div>
+
+      <nav class="browser-tabs-outer" aria-label="Navegação da Suíte Digital">
+        <a class="nav-tab" href="index.html">Juros Embutidos</a>
+        <button type="button" class="nav-tab active" id="tabBtn1" aria-current="page" aria-controls="panel1" onclick="switchModuleTab(1)">Price vs SAC</button>
+        <button type="button" class="nav-tab" id="tabBtn2" aria-controls="panel2" onclick="switchModuleTab(2)">Amortização Extraordinária</button>
+        <!-- <a class="nav-tab" href="juros-compostos.html">Juros Compostos</a> -->
+        <!-- <a class="nav-tab" href="investimentos.html">Investimentos</a> -->
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- ======================================================================
+         ABA 1 — ENCONTRO 4: SAC vs. PRICE
+         ====================================================================== -->
+    <section id="panel1" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtn1">
+      <div class="card">
+        <form id="formTab1" onsubmit="event.preventDefault(); calculateTab1();">
+          <div class="form-grid-4">
+            <div class="form-group">
+              <label for="pv1">Valor financiado</label>
+              <div class="money-wrap">
+                <span class="money-prefix">R$</span>
+                <input type="text" id="pv1" inputmode="numeric" value="0,00" data-mask="currency" autocomplete="off">
+              </div>
+              <span class="field-hint">&nbsp;</span>
+            </div>
+
+            <div class="form-group">
+              <label for="rate1">Taxa de juros</label>
+              <div class="rate-row">
+                <input type="text" id="rate1" class="std-input" inputmode="numeric" value="0,00" data-mask="rate" autocomplete="off">
+                <select id="rateType1" class="std-select" onchange="updateRateHint(1); invalidateTab1();">
+                  <option value="month" selected>% ao mês (a.m.)</option>
+                  <option value="year">% ao ano (a.a.)</option>
+                </select>
+              </div>
+              <span id="rateHint1" class="field-hint accent">Equivalente a 0,00% a.a.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="n1">Prazo em meses</label>
+              <input type="text" id="n1" class="std-input" inputmode="numeric" value="0" data-mask="int" autocomplete="off">
+              <span class="field-hint">&nbsp;</span>
+            </div>
+
+            <div class="form-group">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn-primary">Calcular e Comparar</button>
+              <span class="field-hint">&nbsp;</span>
+            </div>
+          </div>
+          <div id="alertTab1" class="inline-alert error" role="alert"></div>
+          <div id="staleTab1" class="stale-notice" role="status">
+            Os dados foram alterados. Clique em <strong>Calcular e Comparar</strong> para atualizar os resultados.
+          </div>
+        </form>
+      </div>
+
+      <!-- Estado vazio antes do cálculo -->
+      <div id="emptyTab1" class="card">
+        <div class="empty-state">
+          Informe o <strong>Valor financiado</strong>, a <strong>Taxa de juros</strong> e o <strong>Prazo em meses</strong> acima e clique em <strong>Calcular e Comparar</strong> para visualizar os resultados.
+        </div>
+      </div>
+
+      <!-- Resultados da Aba 1 -->
+      <div id="resultsTab1" style="display: none;">
+        <!-- DOIS QUADROS LADO A LADO: PRICE (ESQUERDA) E SAC (DIREITA) -->
+        <div class="compare-grid">
+          <div class="summary-card">
+            <div class="summary-card-head">
+              <h3>Tabela Price</h3>
+              <span class="pill pill-navy">Prestações Constantes</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-label">1.ª Prestação</span>
+                <span class="kv-val" id="priceFirst">R$ 0,00</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-label" id="priceMidLabel">Prestação da metade</span>
+                <span class="kv-val" id="priceMid">R$ 0,00</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-label" id="priceLastLabel">Última Prestação</span>
+                <span class="kv-val" id="priceLast">R$ 0,00</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-label">Total de Juros Pagos</span>
+                <span class="kv-val" id="priceInt">R$ 0,00</span>
+              </div>
+              <div class="kv-row emphasis">
+                <span class="kv-label">Valor Total Pago</span>
+                <span class="kv-val" id="priceTotal">R$ 0,00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-card sac">
+            <div class="summary-card-head">
+              <h3>Sistema SAC</h3>
+              <span class="pill pill-orange">Amortização Constante</span>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row">
+                <span class="kv-label">1.ª Prestação</span>
+                <span class="kv-val" id="sacFirst">R$ 0,00</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-label" id="sacMidLabel">Prestação da metade</span>
+                <span class="kv-val" id="sacMid">R$ 0,00</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-label" id="sacLastLabel">Última Prestação</span>
+                <span class="kv-val" id="sacLast">R$ 0,00</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-label">Total de Juros Pagos</span>
+                <span class="kv-val" id="sacInt">R$ 0,00</span>
+              </div>
+              <div class="kv-row emphasis">
+                <span class="kv-label">Valor Total Pago</span>
+                <span class="kv-val" id="sacTotal">R$ 0,00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ANÁLISE COMPARATIVA COMPACTA LOGO ABAIXO -->
+        <div id="analysisBox1" class="analysis-box"></div>
+
+        <!-- EVOLUÇÃO GRÁFICA -->
+        <div class="card">
+          <div class="card-heading">
+            <span>Evolução gráfica</span>
+          </div>
+
+          <div class="controls-row" role="group" aria-label="Curvas do gráfico">
+            <button type="button" id="btnCurvePmt" class="btn-toggle active" onclick="setTab1Curve('pmt')">Prestação</button>
+            <button type="button" id="btnCurveAmort" class="btn-toggle" onclick="setTab1Curve('amort')">Amortização</button>
+            <button type="button" id="btnCurveJuros" class="btn-toggle" onclick="setTab1Curve('juros')">Juros</button>
+            <button type="button" id="btnCurveSd" class="btn-toggle" onclick="setTab1Curve('sd')">Saldo Devedor</button>
+          </div>
+
+          <div class="chart-stage" id="stageTab1">
+            <svg id="svgTab1" class="svg-chart" viewBox="0 0 820 310" role="img" aria-label="Evolução gráfica comparando Tabela Price e Sistema SAC"></svg>
+            <div id="tooltipTab1" class="chart-tooltip"></div>
+          </div>
+
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background: #1e3a8a;"></span> Tabela Price</span>
+            <span class="legend-item"><span class="legend-dot" style="background: #ea580c;"></span> Sistema SAC</span>
+          </div>
+
+          <!-- CONSULTA DE PARCELA ESPECÍFICA -->
+          <div class="lookup-bar">
+            <div class="lookup-input-group">
+              <label for="lookup1">Consultar parcela específica:</label>
+              <input type="text" id="lookup1" class="std-input" inputmode="numeric" placeholder="Ex.: 15" data-mask="int" data-allow-empty="1" autocomplete="off">
+            </div>
+            <div id="lookupOut1" class="lookup-readout">
+              Digite o número de uma parcela para consultar os valores da curva selecionada.
+            </div>
+          </div>
+        </div>
+
+        <!-- TABELA COMPLETA -->
+        <div class="card">
+          <div class="card-heading">
+            <span>Tabela completa</span>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="controls-row" style="margin-bottom: 0;">
+              <button type="button" id="btnTablePrice" class="btn-toggle active" onclick="setTab1Table('price')">Tabela Price</button>
+              <button type="button" id="btnTableSac" class="btn-toggle" onclick="setTab1Table('sac')">Sistema SAC</button>
+            </div>
+            <button type="button" id="btnExpand1" class="btn-toggle" style="display: none;" onclick="toggleExpand1()">
+              Expandir todas as parcelas
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="fin-table" aria-label="Tabela completa de amortização">
+              <colgroup>
+                <col style="width: 8%;">
+                <col style="width: 18%;">
+                <col style="width: 17%;">
+                <col style="width: 18%;">
+                <col style="width: 19%;">
+                <col style="width: 20%;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Parcela</th>
+                  <th>Saldo Inicial</th>
+                  <th>Juros</th>
+                  <th>Amortização</th>
+                  <th>Prestação</th>
+                  <th>Saldo Final</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTab1"></tbody>
+              <tfoot id="tfootTab1"></tfoot>
+            </table>
+          </div>
+          <p id="noteTab1" class="table-footnote"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ABA 2 — ENCONTRO 5: AMORTIZAÇÃO EXTRAORDINÁRIA
+         ====================================================================== -->
+    <section id="panel2" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn2">
+      <div class="card">
+        <form id="formTab2" onsubmit="event.preventDefault(); calculateTab2();">
+          <div class="form-grid-4">
+            <div class="form-group">
+              <label for="pv2">Valor financiado</label>
+              <div class="money-wrap">
+                <span class="money-prefix">R$</span>
+                <input type="text" id="pv2" inputmode="numeric" value="0,00" data-mask="currency" autocomplete="off">
+              </div>
+              <span class="field-hint">&nbsp;</span>
+            </div>
+
+            <div class="form-group">
+              <label for="rate2">Taxa de juros</label>
+              <div class="rate-row">
+                <input type="text" id="rate2" class="std-input" inputmode="numeric" value="0,00" data-mask="rate" autocomplete="off">
+                <select id="rateType2" class="std-select" onchange="updateRateHint(2); invalidateTab2();">
+                  <option value="month" selected>% ao mês (a.m.)</option>
+                  <option value="year">% ao ano (a.a.)</option>
+                </select>
+              </div>
+              <span id="rateHint2" class="field-hint accent">Equivalente a 0,00% a.a.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="n2">Prazo em meses</label>
+              <input type="text" id="n2" class="std-input" inputmode="numeric" value="0" data-mask="int" autocomplete="off">
+              <span class="field-hint">&nbsp;</span>
+            </div>
+
+            <div class="form-group">
+              <label for="sys2">Sistema</label>
+              <select id="sys2" class="std-select">
+                <option value="price">Tabela Price</option>
+                <option value="sac" selected>Sistema SAC</option>
+              </select>
+              <span class="field-hint">&nbsp;</span>
+            </div>
+          </div>
+
+          <div class="extras-block">
+            <div class="extras-head">
+              <h3>Amortizações extraordinárias</h3>
+              <button type="button" class="btn-add-extra" onclick="addExtraRow()">+ Adicionar outra amortização</button>
+            </div>
+            <div id="extrasList" class="extras-list"></div>
+          </div>
+
+          <button type="submit" class="btn-primary">Simular Amortização Extraordinária</button>
+          <div id="extraTotalBanner" class="extra-total-banner" role="status"></div>
+          <div id="alertTab2" class="inline-alert error" role="alert"></div>
+          <div id="warnTab2" class="inline-alert warn" role="status"></div>
+          <div id="staleTab2" class="stale-notice" role="status">
+            Os dados foram alterados. Clique em <strong>Simular Amortização Extraordinária</strong> para atualizar a simulação.
+          </div>
+        </form>
+      </div>
+
+      <!-- Estado vazio antes da simulação -->
+      <div id="emptyTab2" class="card">
+        <div class="empty-state">
+          Informe os dados do financiamento, adicione um ou mais aportes extraordinários e clique em <strong>Simular Amortização Extraordinária</strong>.
+        </div>
+      </div>
+
+      <!-- Resultados da Aba 2 -->
+      <div id="resultsTab2" style="display: none;">
+        <!-- 3 CARDS RETANGULARES EMPILHADOS (SEM ALÍNEAS; GRADE 2x3 ALINHADA) -->
+        <div class="rect-stack">
+          <!-- Card 1: Contrato Original -->
+          <div class="rect-card accent-gray">
+            <div class="rect-head">
+              <span class="rect-title">Contrato Original</span>
+              <span class="pill pill-gray">Regime original</span>
+            </div>
+            <div class="rect-grid">
+              <div class="rect-cell">
+                <span class="rect-label">Prazo</span>
+                <span class="rect-value" id="origPrazo">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Valor total pago</span>
+                <span class="rect-value" id="origTotal">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Total de juros pagos</span>
+                <span class="rect-value" id="origJuros">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Economia em juros</span>
+                <span class="rect-value text-gray">R$ 0,00 (0,0%)</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Prestação de referência</span>
+                <span class="rect-value" id="origRefPmt">—</span>
+                <span class="rect-sub" id="origRefSub"></span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Aportes extraordinários</span>
+                <span class="rect-value text-gray" style="font-size: 0.95rem;">Sem amortização extra</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Reduzir Parcela (ANTES de Reduzir Prazo) -->
+          <div class="rect-card accent-navy">
+            <div class="rect-head">
+              <span class="rect-title">Reduzir Parcela</span>
+              <span class="pill pill-navy">Mantém o prazo original</span>
+            </div>
+            <div class="rect-grid">
+              <div class="rect-cell">
+                <span class="rect-label">Prazo</span>
+                <span class="rect-value" id="parcPrazo">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Valor total pago</span>
+                <span class="rect-value" id="parcTotal">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Total de juros pagos</span>
+                <span class="rect-value" id="parcJuros">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Economia em juros</span>
+                <span class="rect-value text-green" id="parcEcon">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label" id="parcNextLabel">Nova prestação após o último aporte</span>
+                <span class="rect-value" id="parcNextVal">—</span>
+                <span class="rect-sub text-green" id="parcNextSub"></span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Cada R$ 1,00 amortizado valeu</span>
+                <span class="rect-value" id="parcWorth">—</span>
+                <span class="rect-sub" id="parcWorthSub"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Reduzir Prazo -->
+          <div class="rect-card accent-navy">
+            <div class="rect-head">
+              <span class="rect-title">Reduzir Prazo</span>
+              <span class="pill pill-green">Mantém prestação/amortização</span>
+            </div>
+            <div class="rect-grid">
+              <div class="rect-cell">
+                <span class="rect-label">Prazo</span>
+                <span class="rect-value" id="prazoPrazo">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Valor total pago</span>
+                <span class="rect-value" id="prazoTotal">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Total de juros pagos</span>
+                <span class="rect-value" id="prazoJuros">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Economia em juros</span>
+                <span class="rect-value text-green" id="prazoEcon">—</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Meses eliminados</span>
+                <span class="rect-value text-green" id="prazoElim">—</span>
+                <span class="rect-sub" id="prazoElimSub"></span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Cada R$ 1,00 amortizado valeu</span>
+                <span class="rect-value" id="prazoWorth">—</span>
+                <span class="rect-sub" id="prazoWorthSub"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GRÁFICO DE CURVAS SUAVES (ANTES DO GRÁFICO DE BARRAS) -->
+        <div class="card">
+          <div class="card-heading">
+            <span>Evolução do saldo devedor: Original vs. Amortizações</span>
+          </div>
+
+          <div class="chart-stage" id="stageTab2">
+            <svg id="svgTab2" class="svg-chart" viewBox="0 0 820 310" role="img" aria-label="Evolução do saldo devedor nos 3 cenários"></svg>
+            <div id="tooltipTab2" class="chart-tooltip"></div>
+          </div>
+
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background: #64748b;"></span> Contrato Original</span>
+            <span class="legend-item"><span class="legend-dot" style="background: #1e3a8a;"></span> Reduzir Parcela</span>
+            <span class="legend-item"><span class="legend-dot" style="background: #15803d;"></span> Reduzir Prazo</span>
+          </div>
+        </div>
+
+        <!-- GRÁFICO DE BARRAS: COMPARAÇÃO NOS 3 CENÁRIOS -->
+        <div class="card">
+          <div class="card-heading">
+            <span>Comparação nos 3 cenários</span>
+          </div>
+
+          <div id="barLegendTab2" class="chart-legend" style="justify-content: flex-start; margin-top: 0; margin-bottom: 0.85rem;"></div>
+
+          <div class="controls-row" role="group" aria-label="Alternar métrica das barras">
+            <button type="button" id="btnBarInt" class="btn-toggle active" onclick="setTab2BarMode('interest')">Total de Juros Pagos</button>
+            <button type="button" id="btnBarTotal" class="btn-toggle" onclick="setTab2BarMode('total')">Valor Total Pago no Financiamento</button>
+          </div>
+
+          <div id="barsTab2" class="stacked-list"></div>
+          <p id="barNoteTab2" class="bar-note" style="display: none;">
+            Observe que a parte amarela (valor financiado) permanece igual nos três cenários: a amortização extraordinária reduz apenas os juros.
+          </p>
+        </div>
+
+        <!-- TABELA COMPLETA (ABA 2) -->
+        <div class="card">
+          <div class="card-heading">
+            <span>Tabela completa</span>
+          </div>
+
+          <div class="table-toolbar">
+            <div class="controls-row" style="margin-bottom: 0;">
+              <button type="button" id="btnT2Orig" class="btn-toggle" onclick="setTab2Table('orig')">Contrato Original</button>
+              <button type="button" id="btnT2Parc" class="btn-toggle active" onclick="setTab2Table('parc')">Reduzir Parcela</button>
+              <button type="button" id="btnT2Prazo" class="btn-toggle" onclick="setTab2Table('prazo')">Reduzir Prazo</button>
+            </div>
+            <button type="button" id="btnExpand2" class="btn-toggle" style="display: none;" onclick="toggleExpand2()">
+              Expandir todas as parcelas
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="fin-table" aria-label="Tabela completa da simulação de amortização">
+              <colgroup>
+                <col style="width: 8%;">
+                <col style="width: 15.5%;">
+                <col style="width: 14%;">
+                <col style="width: 15.5%;">
+                <col style="width: 15%;">
+                <col style="width: 16%;">
+                <col style="width: 16%;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Parcela</th>
+                  <th>Saldo Inicial</th>
+                  <th>Juros</th>
+                  <th>Amort. Regular</th>
+                  <th>Aporte Extra</th>
+                  <th>Prestação</th>
+                  <th>Saldo Final</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTab2"></tbody>
+              <tfoot id="tfootTab2"></tfoot>
+            </table>
+          </div>
+          <p class="table-footnote">As linhas destacadas em verde claro indicam meses em que houve amortização extraordinária.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ INSTITUCIONAL -->
+  <footer class="site-footer">
+    <div><strong>Idealizado e desenvolvido por Marco Aurélio Pires com auxílio de Inteligência Artificial</strong> • PROFMAT/UFMT — Produto Educacional: A Matemática das Decisões Cotidianas</div>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       1. FORMATADORES PT-BR
+       ========================================================================== */
+    const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const decFmt = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function fmtBRL(v) {
+      if (!isFinite(v) || isNaN(v)) return 'R$ 0,00';
+      return brlFmt.format(Math.abs(v) < 0.005 ? 0 : v);
+    }
+
+    function fmtDec(v) {
+      if (!isFinite(v) || isNaN(v)) return '0,00';
+      return decFmt.format(Math.abs(v) < 0.005 ? 0 : v);
+    }
+
+    function fmtPct(v, decimals = 2) {
+      if (!isFinite(v) || isNaN(v)) return '0,00%';
+      return v.toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + '%';
+    }
+
+    /* ==========================================================================
+       2. MÁSCARAS DE ENTRADA ROBUSTAS (SEM BUG DE ZERO À ESQUERDA OU 300,07)
+       ========================================================================== */
+    function formatRawCents(raw) {
+      const clean = (raw || '').replace(/\D/g, '').replace(/^0+/, '') || '0';
+      const capped = clean.slice(0, 15);
+      const val = parseInt(capped, 10) / 100;
+      return { raw: capped, formatted: decFmt.format(val) };
+    }
+
+    function getCurrencyValue(el) {
+      if (!el) return 0;
+      const raw = (el.dataset.rawDigits || el.value.replace(/\D/g, '')).replace(/^0+/, '') || '0';
+      return parseInt(raw, 10) / 100;
+    }
+
+    function bindCurrencyMask(el, onUpdate) {
+      if (!el || el.dataset.bound === '1') return;
+      el.dataset.bound = '1';
+      el.dataset.rawDigits = '0';
+      el.value = '0,00';
+
+      const pinEnd = () => {
+        const len = el.value.length;
+        try { el.setSelectionRange(len, len); } catch (_) {}
+      };
+
+      el.addEventListener('focus', () => setTimeout(pinEnd, 0));
+      el.addEventListener('click', () => setTimeout(pinEnd, 0));
+
+      el.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey) return; // Permite Ctrl+A/C/V/X/Z
+        const allowedNav = ['Tab', 'Enter', 'Escape'];
+        if (allowedNav.includes(e.key)) return;
+
+        if (e.key >= '0' && e.key <= '9') {
+          e.preventDefault();
+          const current = el.dataset.rawDigits || '0';
+          const next = formatRawCents(current === '0' ? e.key : current + e.key);
+          el.dataset.rawDigits = next.raw;
+          el.value = next.formatted;
+          pinEnd();
+          if (onUpdate) onUpdate();
+          return;
+        }
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          const current = el.dataset.rawDigits || '0';
+          const shortened = current.length > 1 ? current.slice(0, -1) : '0';
+          const next = formatRawCents(shortened);
+          el.dataset.rawDigits = next.raw;
+          el.value = next.formatted;
+          pinEnd();
+          if (onUpdate) onUpdate();
+          return;
+        }
+
+        if (e.key === 'Delete') {
+          e.preventDefault();
+          el.dataset.rawDigits = '0';
+          el.value = '0,00';
+          pinEnd();
+          if (onUpdate) onUpdate();
+          return;
+        }
+
+        // Bloqueia vírgula, ponto, letras e setas internas que deslocariam o cursor
+        e.preventDefault();
+      });
+
+      el.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+        const cleaned = text.trim().replace(/[R$\s]/g, '');
+        let centsStr = '0';
+        if (/^\d{1,3}(\.\d{3})*,\d{1,2}$/.test(cleaned)) {
+          const n = parseFloat(cleaned.replace(/\./g, '').replace(',', '.'));
+          centsStr = String(Math.round(n * 100));
+        } else if (/^\d+,\d{1,2}$/.test(cleaned)) {
+          const n = parseFloat(cleaned.replace(',', '.'));
+          centsStr = String(Math.round(n * 100));
+        } else if (/^\d+\.\d{1,2}$/.test(cleaned)) {
+          const n = parseFloat(cleaned);
+          centsStr = String(Math.round(n * 100));
+        } else {
+          centsStr = cleaned.replace(/\D/g, '') || '0';
+        }
+        const next = formatRawCents(centsStr);
+        el.dataset.rawDigits = next.raw;
+        el.value = next.formatted;
+        pinEnd();
+        if (onUpdate) onUpdate();
+      });
+
+      // Fallback para teclados virtuais em dispositivos móveis
+      el.addEventListener('input', () => {
+        const next = formatRawCents(el.value);
+        el.dataset.rawDigits = next.raw;
+        el.value = next.formatted;
+        pinEnd();
+        if (onUpdate) onUpdate();
+      });
+    }
+
+    function bindIntMask(el, onUpdate) {
+      if (!el || el.dataset.bound === '1') return;
+      el.dataset.bound = '1';
+      const allowEmpty = el.dataset.allowEmpty === '1';
+
+      el.addEventListener('focus', () => {
+        setTimeout(() => el.select(), 0);
+      });
+
+      el.addEventListener('input', () => {
+        let v = el.value.replace(/\D/g, '');
+        v = v.replace(/^0+(?=\d)/, '');
+        el.value = v;
+        if (onUpdate) onUpdate();
+      });
+
+      el.addEventListener('blur', () => {
+        if (el.value === '' && !allowEmpty) {
+          el.value = '0';
+          if (onUpdate) onUpdate();
+        }
+      });
+    }
+
+    function parseRateValue(str) {
+      if (!str) return 0;
+      const n = parseFloat(String(str).trim().replace(/\./g, '').replace(',', '.'));
+      return isNaN(n) || n < 0 ? 0 : n;
+    }
+
+    function bindRateMask(el, onUpdate) {
+      if (!el || el.dataset.bound === '1') return;
+      el.dataset.bound = '1';
+      el.dataset.rawDigits = '0';
+      el.value = '0,00';
+
+      const pinEnd = () => {
+        const len = el.value.length;
+        try { el.setSelectionRange(len, len); } catch (_) {}
+      };
+
+      el.addEventListener('focus', () => setTimeout(pinEnd, 0));
+      el.addEventListener('click', () => setTimeout(pinEnd, 0));
+
+      el.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey) return;
+        const allowedNav = ['Tab', 'Enter', 'Escape'];
+        if (allowedNav.includes(e.key)) return;
+
+        if (e.key >= '0' && e.key <= '9') {
+          e.preventDefault();
+          const current = el.dataset.rawDigits || '0';
+          const next = formatRawCents(current === '0' ? e.key : current + e.key);
+          el.dataset.rawDigits = next.raw;
+          el.value = next.formatted;
+          pinEnd();
+          if (onUpdate) onUpdate();
+          return;
+        }
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          const current = el.dataset.rawDigits || '0';
+          const shortened = current.length > 1 ? current.slice(0, -1) : '0';
+          const next = formatRawCents(shortened);
+          el.dataset.rawDigits = next.raw;
+          el.value = next.formatted;
+          pinEnd();
+          if (onUpdate) onUpdate();
+          return;
+        }
+
+        if (e.key === 'Delete') {
+          e.preventDefault();
+          el.dataset.rawDigits = '0';
+          el.value = '0,00';
+          pinEnd();
+          if (onUpdate) onUpdate();
+          return;
+        }
+
+        e.preventDefault();
+      });
+
+      el.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+        const cleaned = text.trim().replace(/[%\s]/g, '');
+        let centsStr = '0';
+        if (/^\d+,\d{1,2}$/.test(cleaned)) {
+          centsStr = String(Math.round(parseFloat(cleaned.replace(',', '.')) * 100));
+        } else if (/^\d+\.\d{1,2}$/.test(cleaned)) {
+          centsStr = String(Math.round(parseFloat(cleaned) * 100));
+        } else {
+          centsStr = cleaned.replace(/\D/g, '') || '0';
+        }
+        const next = formatRawCents(centsStr);
+        el.dataset.rawDigits = next.raw;
+        el.value = next.formatted;
+        pinEnd();
+        if (onUpdate) onUpdate();
+      });
+
+      el.addEventListener('input', () => {
+        const next = formatRawCents(el.value);
+        el.dataset.rawDigits = next.raw;
+        el.value = next.formatted;
+        pinEnd();
+        if (onUpdate) onUpdate();
+      });
+    }
+
+    function updateRateHint(tab) {
+      const rateVal = parseRateValue(document.getElementById(`rate${tab}`).value);
+      const type = document.getElementById(`rateType${tab}`).value;
+      const hint = document.getElementById(`rateHint${tab}`);
+      const r = rateVal / 100;
+      if (type === 'month') {
+        const eqYear = (Math.pow(1 + r, 12) - 1) * 100;
+        hint.textContent = `Equivalente a ${fmtPct(eqYear)} a.a.`;
+      } else {
+        const eqMonth = (Math.pow(1 + r, 1 / 12) - 1) * 100;
+        hint.textContent = `Equivalente a ${fmtPct(eqMonth)} a.m.`;
+      }
+    }
+
+    function getMonthlyRate(tab) {
+      const val = parseRateValue(document.getElementById(`rate${tab}`).value) / 100;
+      const type = document.getElementById(`rateType${tab}`).value;
+      return type === 'month' ? val : (Math.pow(1 + val, 1 / 12) - 1);
+    }
+
+    /* ==========================================================================
+       3. ESTADO GLOBAL E ALTERNÂNCIA DE ABAS
+       ========================================================================== */
+    const state1 = {
+      valid: false,
+      hasCalculated: false,
+      n: 0,
+      price: null,
+      sac: null,
+      curve: 'pmt',
+      tableSys: 'price',
+      expanded: false
+    };
+
+    const state2 = {
+      valid: false,
+      hasSimulated: false,
+      pv: 0,
+      n: 0,
+      sys: 'sac',
+      orig: null,
+      parc: null,
+      prazo: null,
+      extraMonths: [],
+      appliedExtraMap: new Map(),
+      barMode: 'interest',
+      tableScen: 'parc',
+      expanded: false
+    };
+
+    function invalidateTab1() {
+      if (state1.valid) {
+        state1.valid = false;
+        document.getElementById('resultsTab1').style.display = 'none';
+        document.getElementById('emptyTab1').style.display = 'block';
+      }
+      if (state1.hasCalculated) {
+        document.getElementById('staleTab1').classList.add('show');
+      }
+    }
+
+    function invalidateTab2() {
+      if (state2.valid) {
+        state2.valid = false;
+        document.getElementById('resultsTab2').style.display = 'none';
+        document.getElementById('emptyTab2').style.display = 'block';
+        document.getElementById('extraTotalBanner').classList.remove('show');
+      }
+      if (state2.hasSimulated) {
+        document.getElementById('staleTab2').classList.add('show');
+      }
+    }
+
+    function switchModuleTab(tabNum) {
+      const isTab1 = tabNum === 1;
+      const btn1 = document.getElementById('tabBtn1');
+      const btn2 = document.getElementById('tabBtn2');
+      const panel1 = document.getElementById('panel1');
+      const panel2 = document.getElementById('panel2');
+
+      btn1.classList.toggle('active', isTab1);
+      btn2.classList.toggle('active', !isTab1);
+      if (isTab1) {
+        btn1.setAttribute('aria-current', 'page');
+        btn2.removeAttribute('aria-current');
+      } else {
+        btn2.setAttribute('aria-current', 'page');
+        btn1.removeAttribute('aria-current');
+      }
+
+      panel1.classList.toggle('active', isTab1);
+      panel2.classList.toggle('active', !isTab1);
+
+      // Redesenha o gráfico SVG ao tornar a aba visível para usar a largura real do container
+      if (isTab1 && state1.valid) {
+        renderTab1Chart();
+      } else if (!isTab1 && state2.valid) {
+        renderTab2SmoothChart();
+      }
+    }
+
+    /* ==========================================================================
+       4. MOTOR FINANCEIRO E EIXO X DE MÁXIMA DENSIDADE SEM SOBREPOSIÇÃO
+       ========================================================================== */
+    const _measureCanvas = document.createElement('canvas');
+    const _measureCtx = _measureCanvas.getContext('2d');
+
+    function measureTickWidth(text, font = '11px system-ui, -apple-system, Segoe UI, sans-serif') {
+      _measureCtx.font = font;
+      return _measureCtx.measureText(String(text)).width;
+    }
+
+    /* Algoritmo anti-sobreposição de máxima densidade:
+       testa step = 1, 2, 3, ... e escolhe o menor passo que garante MIN_GAP >= 8px
+       entre todos os rótulos adjacentes (incluindo minX e maxX). */
+    function computeDenseXTickNumbers(minX, maxX, scaleX) {
+      if (maxX <= minX) return [minX];
+      const MIN_GAP = 8;
+      const font = '11px system-ui, -apple-system, Segoe UI, sans-serif';
+      const totalSpan = maxX - minX;
+
+      const fitsWithoutOverlap = (ticks) => {
+        for (let i = 0; i < ticks.length - 1; i++) {
+          const t1 = ticks[i];
+          const t2 = ticks[i + 1];
+          const w1 = measureTickWidth(t1, font);
+          const w2 = measureTickWidth(t2, font);
+          const right1 = scaleX(t1) + w1 / 2;
+          const left2 = scaleX(t2) - w2 / 2;
+          if (left2 - right1 < MIN_GAP) return false;
+        }
+        return true;
+      };
+
+      for (let step = 1; step <= totalSpan; step++) {
+        const ticks = [];
+        for (let x = minX; x < maxX; x += step) {
+          ticks.push(x);
+        }
+        // Prioriza a inclusão de maxX; se o penúltimo colidir com maxX, remove o penúltimo
+        if (ticks.length > 0) {
+          const last = ticks[ticks.length - 1];
+          const wLast = measureTickWidth(last, font);
+          const wMax = measureTickWidth(maxX, font);
+          if ((scaleX(maxX) - wMax / 2) - (scaleX(last) + wLast / 2) < MIN_GAP) {
+            if (ticks.length > 1) ticks.pop();
+          }
+        }
+        ticks.push(maxX);
+
+        if (fitsWithoutOverlap(ticks)) {
+          return ticks;
+        }
+      }
+
+      return [minX, maxX];
+    }
+
+    function getChartWidth(stageId) {
+      const stage = document.getElementById(stageId);
+      const w = stage ? Math.floor(stage.clientWidth) : 960;
+      return Math.max(320, w || 960);
+    }
+
+    function pricePMT(pv, i, n) {
+      if (n <= 0) return 0;
+      if (Math.abs(i) < 1e-12) return pv / n;
+      return pv * (i / (1 - Math.pow(1 + i, -n)));
+    }
+
+    function simulateLoan(sys, pv, i, n, extraMap = new Map(), strategy = 'none') {
+      const rows = [];
+      let sd = pv;
+      let totalJuros = 0;
+      let totalAmortReg = 0;
+      let totalExtra = 0;
+      let totalPago = 0;
+      let currentA = pv / n;
+      let currentPMT = pricePMT(pv, i, n);
+      let lastAppliedMonth = 0;
+      let nextPmtAfterLast = 0;
+      let hasRoundingAdj = false;
+
+      for (let k = 1; k <= n && sd > 0.005; k++) {
+        const sdInit = sd;
+        const juros = sdInit * i;
+        let aReg = 0;
+        let pmtReg = 0;
+
+        if (sys === 'sac') {
+          aReg = Math.min(currentA, sdInit);
+          if ((strategy === 'none' || strategy === 'parc') && k === n) {
+            if (Math.abs(sdInit - aReg) > 0.004 && Math.abs(sdInit - aReg) < 0.5) hasRoundingAdj = true;
+            aReg = sdInit;
+          }
+          pmtReg = aReg + juros;
+        } else {
+          pmtReg = currentPMT;
+          aReg = pmtReg - juros;
+          if (aReg >= sdInit || ((strategy === 'none' || strategy === 'parc') && k === n)) {
+            if (Math.abs(sdInit - aReg) > 0.004 && Math.abs(sdInit - aReg) < 0.5) hasRoundingAdj = true;
+            aReg = sdInit;
+            pmtReg = aReg + juros;
+          }
+        }
+
+        const sdAfterReg = Math.max(0, sdInit - aReg);
+        let extra = 0;
+        if (strategy !== 'none' && extraMap.has(k) && sdAfterReg > 0.005) {
+          extra = Math.min(extraMap.get(k), sdAfterReg);
+          lastAppliedMonth = k;
+        }
+
+        sd = Math.max(0, sdAfterReg - extra);
+        if (sd <= 0.005) sd = 0;
+
+        if (extra > 0 && sd > 0 && strategy === 'parc') {
+          const rem = n - k;
+          if (rem > 0) {
+            if (sys === 'sac') {
+              currentA = sd / rem;
+            } else {
+              currentPMT = pricePMT(sd, i, rem);
+            }
+          }
+        }
+
+        const pmtTotal = pmtReg + extra;
+        totalJuros += juros;
+        totalAmortReg += aReg;
+        totalExtra += extra;
+        totalPago += pmtTotal;
+
+        rows.push({
+          k,
+          sdInit,
+          juros,
+          aReg,
+          extra,
+          pmtReg,
+          pmtTotal,
+          sdFinal: sd
+        });
+      }
+
+      if (lastAppliedMonth > 0 && lastAppliedMonth < rows.length) {
+        nextPmtAfterLast = rows[lastAppliedMonth].pmtReg;
+      }
+
+      return {
+        rows,
+        nFinal: rows.length,
+        totalJuros,
+        totalAmortReg,
+        totalExtra,
+        totalPago,
+        lastAppliedMonth,
+        nextPmtAfterLast,
+        hasRoundingAdj
+      };
+    }
+
+    /* ==========================================================================
+       5. UTILITÁRIOS SVG (CURVAS SUAVES E TICKS NUMÉRICOS)
+       ========================================================================== */
+    function buildSmoothPath(points) {
+      if (points.length === 0) return '';
+      if (points.length === 1) return `M ${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`;
+      if (points.length === 2) {
+        return `M ${points[0].x.toFixed(2)},${points[0].y.toFixed(2)} L ${points[1].x.toFixed(2)},${points[1].y.toFixed(2)}`;
+      }
+      let d = `M ${points[0].x.toFixed(2)},${points[0].y.toFixed(2)}`;
+      for (let idx = 0; idx < points.length - 1; idx++) {
+        const p0 = points[idx === 0 ? idx : idx - 1];
+        const p1 = points[idx];
+        const p2 = points[idx + 1];
+        const p3 = points[idx + 2 < points.length ? idx + 2 : idx + 1];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${cp1x.toFixed(2)},${cp1y.toFixed(2)} ${cp2x.toFixed(2)},${cp2y.toFixed(2)} ${p2.x.toFixed(2)},${p2.y.toFixed(2)}`;
+      }
+      return d;
+    }
+
+    function computeXTickNumbers(minX, maxX) {
+      const span = maxX - minX;
+      if (span <= 10) {
+        const arr = [];
+        for (let x = minX; x <= maxX; x++) arr.push(x);
+        return arr;
+      }
+      const ticks = new Set([minX, maxX]);
+      const count = 6;
+      for (let i = 1; i < count; i++) {
+        ticks.add(Math.round(minX + (span / count) * i));
+      }
+      return Array.from(ticks).sort((a, b) => a - b);
+    }
+
+    /* ==========================================================================
+       6. ABA 1 — CÁLCULO, CARDS, GRÁFICO, LOOKUP E TABELA
+       ========================================================================== */
+    function setInlineAlert(id, msg) {
+      const el = document.getElementById(id);
+      if (!msg) {
+        el.classList.remove('show');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.add('show');
+      }
+    }
+
+    function calculateTab1() {
+      const pv = getCurrencyValue(document.getElementById('pv1'));
+      const n = parseInt(document.getElementById('n1').value, 10) || 0;
+      const i = getMonthlyRate(1);
+
+      document.getElementById('staleTab1').classList.remove('show');
+
+      if (pv <= 0 || n <= 0) {
+        state1.valid = false;
+        setInlineAlert('alertTab1', 'Informe um Valor financiado maior que R$ 0,00 e um Prazo em meses maior que 0.');
+        document.getElementById('emptyTab1').style.display = 'block';
+        document.getElementById('resultsTab1').style.display = 'none';
+        return;
+      }
+
+      if (n > 600) {
+        state1.valid = false;
+        setInlineAlert('alertTab1', 'O prazo máximo suportado para simulação é de 600 meses.');
+        document.getElementById('emptyTab1').style.display = 'block';
+        document.getElementById('resultsTab1').style.display = 'none';
+        return;
+      }
+      setInlineAlert('alertTab1', '');
+
+      const price = simulateLoan('price', pv, i, n);
+      const sac = simulateLoan('sac', pv, i, n);
+
+      state1.valid = true;
+      state1.hasCalculated = true;
+      state1.n = n;
+      state1.price = price;
+      state1.sac = sac;
+      state1.expanded = n <= 12;
+
+      const mid = Math.ceil(n / 2);
+
+      // Card Tabela Price (esquerda)
+      document.getElementById('priceFirst').textContent = fmtBRL(price.rows[0].pmtReg);
+      document.getElementById('priceMidLabel').textContent = `Prestação da metade (Parcela ${mid})`;
+      document.getElementById('priceMid').textContent = fmtBRL(price.rows[mid - 1].pmtReg);
+      document.getElementById('priceLastLabel').textContent = `Última Prestação (Parcela ${n})`;
+      document.getElementById('priceLast').textContent = fmtBRL(price.rows[n - 1].pmtReg);
+      document.getElementById('priceInt').textContent = fmtBRL(price.totalJuros);
+      document.getElementById('priceTotal').textContent = fmtBRL(price.totalPago);
+
+      // Card Sistema SAC (direita)
+      document.getElementById('sacFirst').textContent = fmtBRL(sac.rows[0].pmtReg);
+      document.getElementById('sacMidLabel').textContent = `Prestação da metade (Parcela ${mid})`;
+      document.getElementById('sacMid').textContent = fmtBRL(sac.rows[mid - 1].pmtReg);
+      document.getElementById('sacLastLabel').textContent = `Última Prestação (Parcela ${n})`;
+      document.getElementById('sacLast').textContent = fmtBRL(sac.rows[n - 1].pmtReg);
+      document.getElementById('sacInt').textContent = fmtBRL(sac.totalJuros);
+      document.getElementById('sacTotal').textContent = fmtBRL(sac.totalPago);
+
+      // Análise comparativa logo abaixo
+      const box = document.getElementById('analysisBox1');
+      const diffInt = price.totalJuros - sac.totalJuros;
+      const diffFirst = sac.rows[0].pmtReg - price.rows[0].pmtReg;
+
+      if (i === 0 || Math.abs(diffInt) < 0.01) {
+        box.innerHTML = `<strong>Análise comparativa:</strong> Com taxa de juros de <strong>0,00%</strong>, ambos os sistemas apresentam exatamente o mesmo custo total (${fmtBRL(pv)}) e prestações iguais em todo o prazo.`;
+      } else {
+        const pct = price.totalJuros > 0 ? (diffInt / price.totalJuros) * 100 : 0;
+        box.innerHTML = `<strong>Análise comparativa:</strong> O <strong>Sistema SAC</strong> resulta em <strong class="text-green">${fmtBRL(diffInt)} a menos em juros</strong> (${fmtPct(pct, 1)} de redução frente à Tabela Price). Em contrapartida, a <strong>Tabela Price</strong> apresenta a 1.ª prestação <strong class="text-green">${fmtBRL(diffFirst)} menor</strong> (${fmtBRL(price.rows[0].pmtReg)} contra ${fmtBRL(sac.rows[0].pmtReg)}), evidenciando a escolha entre menor parcela inicial e menor custo total de juros.`;
+      }
+
+      document.getElementById('emptyTab1').style.display = 'none';
+      document.getElementById('resultsTab1').style.display = 'block';
+
+      renderTab1Chart();
+      updateTab1Lookup();
+      renderTab1Table();
+    }
+
+    function setTab1Curve(mode) {
+      state1.curve = mode;
+      document.getElementById('btnCurvePmt').classList.toggle('active', mode === 'pmt');
+      document.getElementById('btnCurveAmort').classList.toggle('active', mode === 'amort');
+      document.getElementById('btnCurveJuros').classList.toggle('active', mode === 'juros');
+      document.getElementById('btnCurveSd').classList.toggle('active', mode === 'sd');
+      if (state1.valid) {
+        renderTab1Chart();
+        updateTab1Lookup();
+      }
+    }
+
+    function getCurveMeta(mode) {
+      return {
+        pmt:   { label: 'Prestação',     key: 'pmtReg' },
+        amort: { label: 'Amortização',   key: 'aReg' },
+        juros: { label: 'Juros',         key: 'juros' },
+        sd:    { label: 'Saldo Devedor', key: 'sdFinal' }
+      }[mode] || { label: 'Prestação', key: 'pmtReg' };
+    }
+
+    function renderTab1Chart() {
+      const svg = document.getElementById('svgTab1');
+      if (!state1.valid || !svg) return;
+
+      const { price, sac, n, curve } = state1;
+      const meta = getCurveMeta(curve);
+      const W = getChartWidth('stageTab1');
+      const H = 320;
+      const padL = 98, padR = 26, padT = 22, padB = 54;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const minX = curve === 'sd' ? 0 : 1;
+      const maxX = Math.max(n, minX + 1);
+      const step = Math.max(1, Math.ceil(n / 70));
+
+      const pPts = [];
+      const sPts = [];
+      if (curve === 'sd') {
+        pPts.push({ k: 0, val: price.rows[0].sdInit });
+        sPts.push({ k: 0, val: sac.rows[0].sdInit });
+      }
+      for (let k = 1; k <= n; k++) {
+        if (k === 1 || k === n || k % step === 0) {
+          pPts.push({ k, val: price.rows[k - 1][meta.key] });
+          sPts.push({ k, val: sac.rows[k - 1][meta.key] });
+        }
+      }
+
+      const maxY = Math.max(...pPts.map(p => p.val), ...sPts.map(p => p.val), 1) * 1.1;
+      const sx = k => padL + ((k - minX) / (maxX - minX)) * plotW;
+      const sy = v => padT + plotH - (v / maxY) * plotH;
+
+      let grid = '';
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxY / 4) * i;
+        const y = sy(val);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />`;
+        grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${fmtBRL(val)}</text>`;
+      }
+
+      const xTicks = computeDenseXTickNumbers(minX, n, sx);
+      let xAxis = '';
+      xTicks.forEach(t => {
+        xAxis += `<line x1="${sx(t)}" y1="${padT + plotH}" x2="${sx(t)}" y2="${padT + plotH + 4}" stroke="#94a3b8" stroke-width="1" />`;
+        xAxis += `<text x="${sx(t)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" fill="#64748b">${t}</text>`;
+      });
+      xAxis += `<text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Parcelas</text>`;
+
+      const pScreen = pPts.map(p => ({ x: sx(p.k), y: sy(p.val) }));
+      const sScreen = sPts.map(p => ({ x: sx(p.k), y: sy(p.val) }));
+
+      svg.innerHTML = `
+        ${grid}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1.4" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1.4" />
+        <path d="${buildSmoothPath(pScreen)}" fill="none" stroke="#1e3a8a" stroke-width="2.8" />
+        <path d="${buildSmoothPath(sScreen)}" fill="none" stroke="#ea580c" stroke-width="2.8" />
+        ${xAxis}
+        <g id="crosshair1" style="display:none;">
+          <line id="cLine1" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" />
+          <circle id="cDotP1" cx="0" cy="0" r="5" fill="#1e3a8a" stroke="#ffffff" stroke-width="2" />
+          <circle id="cDotS1" cx="0" cy="0" r="5" fill="#ea580c" stroke="#ffffff" stroke-width="2" />
+        </g>
+        <rect id="hit1" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />
+      `;
+
+      const hit = document.getElementById('hit1');
+      const ch = document.getElementById('crosshair1');
+      const cLine = document.getElementById('cLine1');
+      const cDotP = document.getElementById('cDotP1');
+      const cDotS = document.getElementById('cDotS1');
+      const tip = document.getElementById('tooltipTab1');
+      const stage = document.getElementById('stageTab1');
+
+      const handleMove = (clientX, clientY) => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((clientX - rect.left) / rect.width) * W;
+        const ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+        const k = Math.round(minX + ratio * (n - minX));
+
+        const pVal = k === 0 ? price.rows[0].sdInit : price.rows[k - 1][meta.key];
+        const sVal = k === 0 ? sac.rows[0].sdInit : sac.rows[k - 1][meta.key];
+        const diff = Math.abs(pVal - sVal);
+
+        const cx = sx(k);
+        ch.style.display = 'block';
+        cLine.setAttribute('x1', cx); cLine.setAttribute('x2', cx);
+        cDotP.setAttribute('cx', cx); cDotP.setAttribute('cy', sy(pVal));
+        cDotS.setAttribute('cx', cx); cDotS.setAttribute('cy', sy(sVal));
+
+        tip.innerHTML = `
+          <div style="font-weight:700; margin-bottom:2px; color:#cbd5e1;">Parcela ${k} · ${meta.label}</div>
+          <div><span style="color:#93c5fd;">Price (azul marinho):</span> <strong>${fmtBRL(pVal)}</strong></div>
+          <div><span style="color:#fdba74;">SAC (laranja):</span> <strong>${fmtBRL(sVal)}</strong></div>
+          <div style="border-top:1px solid rgba(255,255,255,0.18); margin-top:2px; padding-top:2px;">Diferença: <strong>${fmtBRL(diff)}</strong></div>
+        `;
+        tip.classList.add('visible');
+
+        const sRect = stage.getBoundingClientRect();
+        let left = clientX - sRect.left + 14;
+        let top = clientY - sRect.top - 22;
+        if (left + tip.offsetWidth > sRect.width - 8) left = clientX - sRect.left - tip.offsetWidth - 14;
+        if (top < 6) top = 6;
+        tip.style.left = `${left}px`;
+        tip.style.top = `${top}px`;
+      };
+
+      hit.addEventListener('mousemove', e => handleMove(e.clientX, e.clientY));
+      hit.addEventListener('touchmove', e => {
+        if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      hit.addEventListener('mouseleave', () => {
+        ch.style.display = 'none';
+        tip.classList.remove('visible');
+      });
+    }
+
+    function updateTab1Lookup() {
+      const out = document.getElementById('lookupOut1');
+      if (!state1.valid) return;
+      const raw = document.getElementById('lookup1').value.trim();
+      if (!raw) {
+        out.innerHTML = 'Digite o número de uma parcela para consultar os valores da curva selecionada.';
+        return;
+      }
+      const k = parseInt(raw, 10);
+      if (isNaN(k) || k < 1 || k > state1.n) {
+        out.innerHTML = `<span style="color: var(--danger); font-weight: 600;">Digite um número entre 1 e ${state1.n}.</span>`;
+        return;
+      }
+      const meta = getCurveMeta(state1.curve);
+      const pVal = state1.price.rows[k - 1][meta.key];
+      const sVal = state1.sac.rows[k - 1][meta.key];
+      const diff = Math.abs(pVal - sVal);
+
+      out.innerHTML = `
+        <span><strong>Parcela ${k}</strong> (${meta.label})</span>
+        <span>·</span>
+        <span style="color: var(--navy);">Price: <strong>${fmtBRL(pVal)}</strong></span>
+        <span>·</span>
+        <span style="color: var(--orange);">SAC: <strong>${fmtBRL(sVal)}</strong></span>
+        <span>·</span>
+        <span>Diferença: <strong>${fmtBRL(diff)}</strong></span>
+      `;
+    }
+
+    function setTab1Table(sys) {
+      state1.tableSys = sys;
+      const btnP = document.getElementById('btnTablePrice');
+      const btnS = document.getElementById('btnTableSac');
+      btnP.className = sys === 'price' ? 'btn-toggle active' : 'btn-toggle';
+      btnS.className = sys === 'sac' ? 'btn-toggle active-orange' : 'btn-toggle';
+      renderTab1Table();
+    }
+
+    function toggleExpand1() {
+      state1.expanded = !state1.expanded;
+      renderTab1Table();
+    }
+
+    function renderTab1Table() {
+      if (!state1.valid) return;
+      const data = state1.tableSys === 'price' ? state1.price : state1.sac;
+      const rows = data.rows;
+      const total = rows.length;
+      const expandBtn = document.getElementById('btnExpand1');
+
+      if (total > 12) {
+        expandBtn.style.display = 'inline-block';
+        expandBtn.textContent = state1.expanded ? 'Recolher tabela' : 'Expandir todas as parcelas';
+      } else {
+        expandBtn.style.display = 'none';
+      }
+
+      let displayRows = rows;
+      if (total > 12 && !state1.expanded) {
+        displayRows = [...rows.slice(0, 6), null, ...rows.slice(total - 6)];
+      }
+
+      document.getElementById('tbodyTab1').innerHTML = displayRows.map(r => {
+        if (!r) {
+          return `<tr class="ellipsis-row"><td colspan="6">… ${total - 12} parcelas intermediárias ocultas …</td></tr>`;
+        }
+        return `
+          <tr>
+            <td>${r.k}</td>
+            <td>${fmtDec(r.sdInit)}</td>
+            <td>${fmtDec(r.juros)}</td>
+            <td>${fmtDec(r.aReg)}</td>
+            <td>${fmtDec(r.pmtReg)}</td>
+            <td>${fmtDec(r.sdFinal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tfootTab1').innerHTML = `
+        <tr>
+          <td>Total</td>
+          <td>—</td>
+          <td>${fmtDec(data.totalJuros)}</td>
+          <td>${fmtDec(data.totalAmortReg)}</td>
+          <td>${fmtDec(data.totalPago)}</td>
+          <td>—</td>
+        </tr>
+      `;
+
+      document.getElementById('noteTab1').textContent = data.hasRoundingAdj
+        ? 'Nota: pequeno ajuste de centavos na última parcela decorrente de arredondamento padrão em duas casas decimais.'
+        : '';
+    }
+
+    /* ==========================================================================
+       7. ABA 2 — MÚLTIPLAS AMORTIZAÇÕES, CARDS ALINHADOS, CURVAS E BARRAS
+       ========================================================================== */
+    function refreshRemoveButtons() {
+      const btns = document.querySelectorAll('#extrasList .btn-remove');
+      btns.forEach(btn => { btn.disabled = btns.length <= 1; });
+    }
+
+    function addExtraRow() {
+      const list = document.getElementById('extrasList');
+      const row = document.createElement('div');
+      row.className = 'extra-row-item';
+      row.innerHTML = `
+        <div class="form-group">
+          <label>Mês do aporte</label>
+          <input type="text" class="std-input extra-month" inputmode="numeric" value="0" data-mask="int" autocomplete="off">
+          <span class="field-hint">após pagar esta parcela</span>
+        </div>
+        <div class="form-group">
+          <label>Valor do aporte (R$)</label>
+          <div class="money-wrap">
+            <span class="money-prefix">R$</span>
+            <input type="text" class="extra-val" inputmode="numeric" value="0,00" data-mask="currency" autocomplete="off">
+          </div>
+          <span class="field-hint">valor extra para abater o saldo</span>
+        </div>
+        <div class="form-group">
+          <label>&nbsp;</label>
+          <button type="button" class="btn-remove" title="Remover esta amortização" aria-label="Remover amortização">&times;</button>
+          <span class="field-hint">&nbsp;</span>
+        </div>
+      `;
+      list.appendChild(row);
+      bindIntMask(row.querySelector('.extra-month'), invalidateTab2);
+      bindCurrencyMask(row.querySelector('.extra-val'), invalidateTab2);
+      row.querySelector('.btn-remove').addEventListener('click', () => {
+        if (document.querySelectorAll('#extrasList .extra-row-item').length > 1) {
+          row.remove();
+          refreshRemoveButtons();
+          invalidateTab2();
+        }
+      });
+      refreshRemoveButtons();
+    }
+
+    function calculateTab2() {
+      const pv = getCurrencyValue(document.getElementById('pv2'));
+      const n = parseInt(document.getElementById('n2').value, 10) || 0;
+      const i = getMonthlyRate(2);
+      const sys = document.getElementById('sys2').value;
+
+      document.getElementById('staleTab2').classList.remove('show');
+
+      if (pv <= 0 || n <= 0) {
+        state2.valid = false;
+        setInlineAlert('alertTab2', 'Informe um Valor financiado maior que R$ 0,00 e um Prazo em meses maior que 0.');
+        document.getElementById('emptyTab2').style.display = 'block';
+        document.getElementById('resultsTab2').style.display = 'none';
+        return;
+      }
+      if (n > 600) {
+        state2.valid = false;
+        setInlineAlert('alertTab2', 'O prazo máximo suportado para simulação é de 600 meses.');
+        document.getElementById('emptyTab2').style.display = 'block';
+        document.getElementById('resultsTab2').style.display = 'none';
+        return;
+      }
+      setInlineAlert('alertTab2', '');
+
+      const extraMap = new Map();
+      let invalidCount = 0;
+      document.querySelectorAll('#extrasList .extra-row-item').forEach(row => {
+        const m = parseInt(row.querySelector('.extra-month').value, 10) || 0;
+        const v = getCurrencyValue(row.querySelector('.extra-val'));
+        if (v > 0) {
+          if (m < 1 || m >= n) {
+            invalidCount++;
+          } else {
+            extraMap.set(m, (extraMap.get(m) || 0) + v);
+          }
+        }
+      });
+
+      const warnEl = document.getElementById('warnTab2');
+      if (invalidCount > 0) {
+        warnEl.textContent = `Atenção: ${invalidCount} aporte(s) fora do intervalo permitido (entre 1 e ${Math.max(1, n - 1)}) foram ignorados na simulação.`;
+        warnEl.classList.add('show');
+      } else {
+        warnEl.classList.remove('show');
+      }
+
+      const orig = simulateLoan(sys, pv, i, n, new Map(), 'none');
+      const parc = simulateLoan(sys, pv, i, n, extraMap, 'parc');
+      const prazo = simulateLoan(sys, pv, i, n, extraMap, 'prazo');
+
+      // Mapa com o valor efetivamente amortizado por mês (sem ultrapassar saldo devedor)
+      const appliedExtraMap = new Map();
+      let appliedCount = 0;
+      let cappedCount = 0;
+      prazo.rows.forEach(r => {
+        if (r.extra > 0) {
+          appliedExtraMap.set(r.k, r.extra);
+          appliedCount++;
+          const requested = extraMap.get(r.k) || 0;
+          if (requested > r.extra + 0.01) cappedCount++;
+        }
+      });
+
+      const bannerEl = document.getElementById('extraTotalBanner');
+      if (prazo.totalExtra > 0) {
+        const aporteWord = appliedCount === 1 ? 'aporte' : 'aportes';
+        const capNote = cappedCount > 0 ? ' <span style="font-size:0.82rem; color:#475569;">(limitado ao saldo devedor restante)</span>' : '';
+        bannerEl.innerHTML = `<span>Total amortizado de forma extraordinária: <strong class="text-green">${fmtBRL(prazo.totalExtra)}</strong> (${appliedCount} ${aporteWord})${capNote}</span>`;
+        bannerEl.classList.add('show');
+      } else {
+        bannerEl.classList.remove('show');
+        bannerEl.innerHTML = '';
+      }
+
+      state2.valid = true;
+      state2.hasSimulated = true;
+      state2.pv = pv;
+      state2.n = n;
+      state2.sys = sys;
+      state2.orig = orig;
+      state2.parc = parc;
+      state2.prazo = prazo;
+      state2.extraMonths = Array.from(appliedExtraMap.keys()).sort((a, b) => a - b);
+      state2.appliedExtraMap = appliedExtraMap;
+      state2.expanded = n <= 12;
+
+      const monthsWord = m => `${m} ${m === 1 ? 'mês' : 'meses'}`;
+
+      // Card 1: Contrato Original
+      document.getElementById('origPrazo').textContent = monthsWord(orig.nFinal);
+      document.getElementById('origTotal').textContent = fmtBRL(orig.totalPago);
+      document.getElementById('origJuros').textContent = fmtBRL(orig.totalJuros);
+      document.getElementById('origRefPmt').textContent = fmtBRL(orig.rows[0].pmtReg);
+      document.getElementById('origRefSub').textContent = sys === 'price' ? 'Prestação fixa mensal' : '1.ª prestação do SAC';
+
+      // Card 2: Reduzir Parcela
+      const econParc = Math.max(0, orig.totalJuros - parc.totalJuros);
+      const econParcPct = orig.totalJuros > 0 ? (econParc / orig.totalJuros) * 100 : 0;
+      document.getElementById('parcPrazo').textContent = monthsWord(parc.nFinal);
+      document.getElementById('parcTotal').textContent = fmtBRL(parc.totalPago);
+      document.getElementById('parcJuros').textContent = fmtBRL(parc.totalJuros);
+      document.getElementById('parcEcon').textContent = `${fmtBRL(econParc)} (-${fmtPct(econParcPct, 1)})`;
+
+      if (parc.lastAppliedMonth > 0 && parc.nextPmtAfterLast > 0) {
+        const refMonthIdx = parc.lastAppliedMonth;
+        const origSameMonthPmt = orig.rows[refMonthIdx] ? orig.rows[refMonthIdx].pmtReg : orig.rows[0].pmtReg;
+        const redVal = Math.max(0, origSameMonthPmt - parc.nextPmtAfterLast);
+        const redPct = origSameMonthPmt > 0 ? (redVal / origSameMonthPmt) * 100 : 0;
+        document.getElementById('parcNextLabel').textContent = 'Nova prestação após o último aporte';
+        document.getElementById('parcNextVal').textContent = fmtBRL(parc.nextPmtAfterLast);
+        const sacClar = sys === 'sac' ? ` (mês ${refMonthIdx + 1})` : '';
+        document.getElementById('parcNextSub').textContent = `Redução de ${fmtBRL(redVal)} (-${fmtPct(redPct, 1)}) em relação à prestação original${sacClar}`;
+      } else if (parc.lastAppliedMonth > 0 && parc.nFinal < orig.nFinal) {
+        document.getElementById('parcNextLabel').textContent = 'Nova prestação após o último aporte';
+        document.getElementById('parcNextVal').innerHTML = `<span class="text-green">R$ 0,00 (Quitado!)</span>`;
+        document.getElementById('parcNextSub').textContent = 'Saldo devedor totalmente liquidado';
+      } else {
+        document.getElementById('parcNextLabel').textContent = 'Nova prestação após o último aporte';
+        document.getElementById('parcNextVal').textContent = fmtBRL(orig.rows[0].pmtReg);
+        document.getElementById('parcNextSub').textContent = 'Sem alteração na prestação';
+      }
+
+      if (parc.totalExtra > 0) {
+        const jpr = econParc / parc.totalExtra;
+        const vpr = (parc.totalExtra + econParc) / parc.totalExtra;
+        document.getElementById('parcWorth').textContent = fmtBRL(vpr);
+        document.getElementById('parcWorthSub').textContent = `R$ 1,00 de dívida + ${fmtBRL(jpr)} de juros evitados`;
+      } else {
+        document.getElementById('parcWorth').textContent = '—';
+        document.getElementById('parcWorthSub').textContent = 'Adicione um aporte extra para calcular';
+      }
+
+      // Card 3: Reduzir Prazo
+      const econPrazo = Math.max(0, orig.totalJuros - prazo.totalJuros);
+      const econPrazoPct = orig.totalJuros > 0 ? (econPrazo / orig.totalJuros) * 100 : 0;
+      const elim = orig.nFinal - prazo.nFinal;
+
+      document.getElementById('prazoPrazo').textContent = monthsWord(prazo.nFinal);
+      document.getElementById('prazoTotal').textContent = fmtBRL(prazo.totalPago);
+      document.getElementById('prazoJuros').textContent = fmtBRL(prazo.totalJuros);
+      document.getElementById('prazoEcon').textContent = `${fmtBRL(econPrazo)} (-${fmtPct(econPrazoPct, 1)})`;
+      document.getElementById('prazoElim').textContent = `${elim} ${elim === 1 ? 'mês eliminado' : 'meses eliminados'}`;
+      document.getElementById('prazoElimSub').textContent = `De ${orig.nFinal} para ${prazo.nFinal} meses`;
+
+      if (prazo.totalExtra > 0) {
+        const jpr = econPrazo / prazo.totalExtra;
+        const vpr = (prazo.totalExtra + econPrazo) / prazo.totalExtra;
+        document.getElementById('prazoWorth').textContent = fmtBRL(vpr);
+        document.getElementById('prazoWorthSub').textContent = `R$ 1,00 de dívida + ${fmtBRL(jpr)} de juros evitados`;
+      } else {
+        document.getElementById('prazoWorth').textContent = '—';
+        document.getElementById('prazoWorthSub').textContent = 'Adicione um aporte extra para calcular';
+      }
+
+      document.getElementById('emptyTab2').style.display = 'none';
+      document.getElementById('resultsTab2').style.display = 'block';
+
+      renderTab2SmoothChart();
+      renderTab2Bars();
+      renderTab2Table();
+    }
+
+    function balAt(sim, k) {
+      if (k <= 0) return sim.rows[0].sdInit;
+      if (k > sim.rows.length) return 0;
+      return sim.rows[k - 1].sdFinal;
+    }
+
+    function renderTab2SmoothChart() {
+      const svg = document.getElementById('svgTab2');
+      if (!state2.valid || !svg) return;
+
+      const { orig, parc, prazo, n, extraMonths, appliedExtraMap } = state2;
+      const W = getChartWidth('stageTab2');
+      const H = 320;
+      const padL = 98, padR = 26, padT = 22, padB = 54;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const maxY = orig.rows[0].sdInit * 1.06;
+      const sx = k => padL + (k / Math.max(n, 1)) * plotW;
+      const sy = v => padT + plotH - (v / maxY) * plotH;
+
+      const step = Math.max(1, Math.ceil(n / 60));
+      const keyMonths = new Set([0, n, prazo.nFinal]);
+      extraMonths.forEach(m => {
+        keyMonths.add(m);
+        if (m - 1 >= 0) keyMonths.add(m - 1);
+      });
+      for (let k = 0; k <= n; k += step) keyMonths.add(k);
+      const sorted = Array.from(keyMonths).filter(k => k >= 0 && k <= n).sort((a, b) => a - b);
+
+      const origPts = sorted.map(k => ({ x: sx(k), y: sy(balAt(orig, k)) }));
+      const parcPts = sorted.map(k => ({ x: sx(k), y: sy(balAt(parc, k)) }));
+      const prazoPts = sorted.map(k => ({ x: sx(k), y: sy(balAt(prazo, k)) }));
+
+      let grid = '';
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxY / 4) * i;
+        const y = sy(val);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />`;
+        grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${fmtBRL(val)}</text>`;
+      }
+      const xTicks = computeDenseXTickNumbers(0, n, sx);
+      let xAxis = '';
+      xTicks.forEach(t => {
+        xAxis += `<line x1="${sx(t)}" y1="${padT + plotH}" x2="${sx(t)}" y2="${padT + plotH + 4}" stroke="#94a3b8" stroke-width="1" />`;
+        xAxis += `<text x="${sx(t)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" fill="#64748b">${t}</text>`;
+      });
+      xAxis += `<text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Parcelas</text>`;
+
+      let markers = '';
+      extraMonths.forEach(m => {
+        const mx = sx(m);
+        const my = sy(balAt(prazo, m));
+        markers += `
+          <line x1="${mx}" y1="${padT}" x2="${mx}" y2="${padT + plotH}" stroke="#16a34a" stroke-width="1.1" stroke-dasharray="4,4" opacity="0.55" />
+          <circle cx="${mx}" cy="${my}" r="4" fill="#16a34a" stroke="#ffffff" stroke-width="1.6" />
+        `;
+      });
+
+      svg.innerHTML = `
+        ${grid}
+        ${markers}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1.4" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1.4" />
+        <path d="${buildSmoothPath(origPts)}" fill="none" stroke="#64748b" stroke-width="2.6" stroke-dasharray="6,4" />
+        <path d="${buildSmoothPath(parcPts)}" fill="none" stroke="#1e3a8a" stroke-width="2.7" />
+        <path d="${buildSmoothPath(prazoPts)}" fill="none" stroke="#15803d" stroke-width="2.8" />
+        ${xAxis}
+        <g id="crosshair2" style="display:none;">
+          <line id="cLine2" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3" />
+          <circle id="cDotOrig2" cx="0" cy="0" r="4.5" fill="#64748b" stroke="#ffffff" stroke-width="1.8" />
+          <circle id="cDotParc2" cx="0" cy="0" r="4.5" fill="#1e3a8a" stroke="#ffffff" stroke-width="1.8" />
+          <circle id="cDotPrazo2" cx="0" cy="0" r="5" fill="#15803d" stroke="#ffffff" stroke-width="1.8" />
+        </g>
+        <rect id="hit2" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />
+      `;
+
+      const hit = document.getElementById('hit2');
+      const ch = document.getElementById('crosshair2');
+      const cLine = document.getElementById('cLine2');
+      const dO = document.getElementById('cDotOrig2');
+      const dPa = document.getElementById('cDotParc2');
+      const dPr = document.getElementById('cDotPrazo2');
+      const tip = document.getElementById('tooltipTab2');
+      const stage = document.getElementById('stageTab2');
+
+      const handleMove = (clientX, clientY) => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((clientX - rect.left) / rect.width) * W;
+        const ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+        const k = Math.round(ratio * n);
+
+        const vO = balAt(orig, k);
+        const vPa = balAt(parc, k);
+        const vPr = balAt(prazo, k);
+        const diffOrigParc = Math.max(0, vO - vPa);
+        const diffOrigPrazo = Math.max(0, vO - vPr);
+        const diffParcPrazo = Math.abs(vPa - vPr);
+        const aporteVal = appliedExtraMap.get(k) || 0;
+        const aporteLine = aporteVal > 0
+          ? `<div style="border-top:1px solid rgba(255,255,255,0.18); margin-top:3px; padding-top:3px; color:#86efac;">Aporte extraordinário: <strong>${fmtBRL(aporteVal)}</strong></div>`
+          : '';
+        const cx = sx(k);
+
+        ch.style.display = 'block';
+        cLine.setAttribute('x1', cx); cLine.setAttribute('x2', cx);
+        dO.setAttribute('cx', cx); dO.setAttribute('cy', sy(vO));
+        dPa.setAttribute('cx', cx); dPa.setAttribute('cy', sy(vPa));
+        dPr.setAttribute('cx', cx); dPr.setAttribute('cy', sy(vPr));
+
+        tip.innerHTML = `
+          <div style="font-weight:700; margin-bottom:2px; color:#cbd5e1;">Parcela ${k} · Saldo Devedor</div>
+          <div><span style="color:#cbd5e1;">Original:</span> <strong>${fmtBRL(vO)}</strong></div>
+          <div><span style="color:#93c5fd;">Reduzir Parcela:</span> <strong>${fmtBRL(vPa)}</strong></div>
+          <div><span style="color:#86efac;">Reduzir Prazo:</span> <strong>${fmtBRL(vPr)}</strong></div>
+          <div style="border-top:1px solid rgba(255,255,255,0.18); margin-top:3px; padding-top:3px;">
+            <div><span style="color:#cbd5e1;">Diferença (Orig. − Parcela):</span> <strong style="color:#86efac;">${fmtBRL(diffOrigParc)}</strong></div>
+            <div><span style="color:#cbd5e1;">Diferença (Orig. − Prazo):</span> <strong style="color:#86efac;">${fmtBRL(diffOrigPrazo)}</strong></div>
+            <div><span style="color:#cbd5e1;">Diferença (Parcela − Prazo):</span> <strong style="color:#86efac;">${fmtBRL(diffParcPrazo)}</strong></div>
+          </div>
+          ${aporteLine}
+        `;
+        tip.classList.add('visible');
+
+        const sRect = stage.getBoundingClientRect();
+        let left = clientX - sRect.left + 14;
+        let top = clientY - sRect.top - 22;
+        if (left + tip.offsetWidth > sRect.width - 8) left = clientX - sRect.left - tip.offsetWidth - 14;
+        if (top < 6) top = 6;
+        tip.style.left = `${left}px`;
+        tip.style.top = `${top}px`;
+      };
+
+      hit.addEventListener('mousemove', e => handleMove(e.clientX, e.clientY));
+      hit.addEventListener('touchmove', e => {
+        if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      hit.addEventListener('mouseleave', () => {
+        ch.style.display = 'none';
+        tip.classList.remove('visible');
+      });
+    }
+
+    function setTab2BarMode(mode) {
+      state2.barMode = mode;
+      document.getElementById('btnBarInt').classList.toggle('active', mode === 'interest');
+      document.getElementById('btnBarTotal').classList.toggle('active', mode === 'total');
+      renderTab2Bars();
+    }
+
+    function renderTab2Bars() {
+      if (!state2.valid) return;
+      const { pv, orig, parc, prazo, barMode } = state2;
+      const isInt = barMode === 'interest';
+      const legendEl = document.getElementById('barLegendTab2');
+
+      if (isInt) {
+        legendEl.innerHTML = `
+          <span class="legend-item"><span class="legend-dot" style="background: #64748b;"></span> Juros originais</span>
+          <span class="legend-item"><span class="legend-dot" style="background: #1e3a8a;"></span> Juros pagos</span>
+          <span class="legend-item"><span class="legend-dot" style="background: #16a34a;"></span> Economia em juros</span>
+        `;
+
+        const base = orig.totalJuros;
+        const parcPaid = parc.totalJuros;
+        const prazoPaid = prazo.totalJuros;
+
+        const parcSave = Math.max(0, base - parcPaid);
+        const prazoSave = Math.max(0, base - prazoPaid);
+
+        const parcPaidPct = base > 0 ? (parcPaid / base) * 100 : 100;
+        const parcSavePct = Math.max(0, 100 - parcPaidPct);
+        const prazoPaidPct = base > 0 ? (prazoPaid / base) * 100 : 100;
+        const prazoSavePct = Math.max(0, 100 - prazoPaidPct);
+
+        document.getElementById('barsTab2').innerHTML = `
+          <div class="stacked-item">
+            <div class="stacked-meta">
+              <span class="stacked-name">Contrato Original</span>
+              <span class="stacked-desc">Juros originais: <strong>${fmtBRL(base)}</strong> (100,0%)</span>
+            </div>
+            <div class="stacked-track">
+              <div class="stacked-seg seg-gray" style="width: 100%;" title="Juros originais: ${fmtBRL(base)}">${fmtBRL(base)} (100%)</div>
+            </div>
+          </div>
+
+          <div class="stacked-item">
+            <div class="stacked-meta">
+              <span class="stacked-name">Reduzir Parcela</span>
+              <span class="stacked-desc">Juros pagos: <strong>${fmtBRL(parcPaid)}</strong> (${fmtPct(parcPaidPct, 1)}) · <span class="text-green">Economia: <strong>${fmtBRL(parcSave)}</strong> (${fmtPct(parcSavePct, 1)})</span></span>
+            </div>
+            <div class="stacked-track">
+              <div class="stacked-seg seg-navy" style="width: ${parcPaidPct.toFixed(2)}%;" title="Juros pagos: ${fmtBRL(parcPaid)} (${fmtPct(parcPaidPct, 1)})">${parcPaidPct >= 18 ? fmtBRL(parcPaid) : ''}</div>
+              <div class="stacked-seg seg-green" style="width: ${parcSavePct.toFixed(2)}%;" title="Economia em juros: ${fmtBRL(parcSave)} (${fmtPct(parcSavePct, 1)})">${parcSavePct >= 14 ? `Economia: ${fmtBRL(parcSave)}` : ''}</div>
+            </div>
+          </div>
+
+          <div class="stacked-item">
+            <div class="stacked-meta">
+              <span class="stacked-name">Reduzir Prazo</span>
+              <span class="stacked-desc">Juros pagos: <strong>${fmtBRL(prazoPaid)}</strong> (${fmtPct(prazoPaidPct, 1)}) · <span class="text-green">Economia: <strong>${fmtBRL(prazoSave)}</strong> (${fmtPct(prazoSavePct, 1)})</span></span>
+            </div>
+            <div class="stacked-track">
+              <div class="stacked-seg seg-navy" style="width: ${prazoPaidPct.toFixed(2)}%;" title="Juros pagos: ${fmtBRL(prazoPaid)} (${fmtPct(prazoPaidPct, 1)})">${prazoPaidPct >= 18 ? fmtBRL(prazoPaid) : ''}</div>
+              <div class="stacked-seg seg-green" style="width: ${prazoSavePct.toFixed(2)}%;" title="Economia em juros: ${fmtBRL(prazoSave)} (${fmtPct(prazoSavePct, 1)})">${prazoSavePct >= 14 ? `Economia: ${fmtBRL(prazoSave)}` : ''}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        legendEl.innerHTML = `
+          <span class="legend-item"><span class="legend-dot" style="background: #eab308; border: 1px solid #ca8a04;"></span> Valor financiado (fixo)</span>
+          <span class="legend-item"><span class="legend-dot" style="background: #64748b;"></span> Juros originais</span>
+          <span class="legend-item"><span class="legend-dot" style="background: #1e3a8a;"></span> Juros pagos</span>
+          <span class="legend-item"><span class="legend-dot" style="background: #16a34a;"></span> Economia em juros</span>
+        `;
+
+        const baseTotal = pv + orig.totalJuros;
+        const pvPct = baseTotal > 0 ? (pv / baseTotal) * 100 : 100;
+        const origIntPct = Math.max(0, 100 - pvPct);
+
+        const parcIntPct = baseTotal > 0 ? (parc.totalJuros / baseTotal) * 100 : 0;
+        const parcSave = Math.max(0, orig.totalJuros - parc.totalJuros);
+        const parcSavePct = Math.max(0, 100 - pvPct - parcIntPct);
+
+        const prazoIntPct = baseTotal > 0 ? (prazo.totalJuros / baseTotal) * 100 : 0;
+        const prazoSave = Math.max(0, orig.totalJuros - prazo.totalJuros);
+        const prazoSavePct = Math.max(0, 100 - pvPct - prazoIntPct);
+
+        document.getElementById('barsTab2').innerHTML = `
+          <div class="stacked-item">
+            <div class="stacked-meta">
+              <span class="stacked-name">Contrato Original</span>
+              <span class="stacked-desc">Financiado: <strong>${fmtBRL(pv)}</strong> · Juros originais: <strong>${fmtBRL(orig.totalJuros)}</strong> · Total: <strong>${fmtBRL(baseTotal)}</strong></span>
+            </div>
+            <div class="stacked-track">
+              <div class="stacked-seg seg-yellow" style="width: ${pvPct.toFixed(2)}%;" title="Valor financiado (fixo): ${fmtBRL(pv)} (${fmtPct(pvPct, 1)})">${pvPct >= 18 ? fmtBRL(pv) : ''}</div>
+              <div class="stacked-seg seg-gray" style="width: ${origIntPct.toFixed(2)}%;" title="Juros originais: ${fmtBRL(orig.totalJuros)} (${fmtPct(origIntPct, 1)})">${origIntPct >= 16 ? fmtBRL(orig.totalJuros) : ''}</div>
+            </div>
+          </div>
+
+          <div class="stacked-item">
+            <div class="stacked-meta">
+              <span class="stacked-name">Reduzir Parcela</span>
+              <span class="stacked-desc">Financiado: <strong>${fmtBRL(pv)}</strong> · Juros pagos: <strong>${fmtBRL(parc.totalJuros)}</strong> · <span class="text-green">Economia: <strong>${fmtBRL(parcSave)}</strong></span></span>
+            </div>
+            <div class="stacked-track">
+              <div class="stacked-seg seg-yellow" style="width: ${pvPct.toFixed(2)}%;" title="Valor financiado (fixo): ${fmtBRL(pv)} (${fmtPct(pvPct, 1)})">${pvPct >= 18 ? fmtBRL(pv) : ''}</div>
+              <div class="stacked-seg seg-navy" style="width: ${parcIntPct.toFixed(2)}%;" title="Juros pagos: ${fmtBRL(parc.totalJuros)} (${fmtPct(parcIntPct, 1)})">${parcIntPct >= 14 ? fmtBRL(parc.totalJuros) : ''}</div>
+              <div class="stacked-seg seg-green" style="width: ${parcSavePct.toFixed(2)}%;" title="Economia em juros: ${fmtBRL(parcSave)} (${fmtPct(parcSavePct, 1)})">${parcSavePct >= 12 ? fmtBRL(parcSave) : ''}</div>
+            </div>
+          </div>
+
+          <div class="stacked-item">
+            <div class="stacked-meta">
+              <span class="stacked-name">Reduzir Prazo</span>
+              <span class="stacked-desc">Financiado: <strong>${fmtBRL(pv)}</strong> · Juros pagos: <strong>${fmtBRL(prazo.totalJuros)}</strong> · <span class="text-green">Economia: <strong>${fmtBRL(prazoSave)}</strong></span></span>
+            </div>
+            <div class="stacked-track">
+              <div class="stacked-seg seg-yellow" style="width: ${pvPct.toFixed(2)}%;" title="Valor financiado (fixo): ${fmtBRL(pv)} (${fmtPct(pvPct, 1)})">${pvPct >= 18 ? fmtBRL(pv) : ''}</div>
+              <div class="stacked-seg seg-navy" style="width: ${prazoIntPct.toFixed(2)}%;" title="Juros pagos: ${fmtBRL(prazo.totalJuros)} (${fmtPct(prazoIntPct, 1)})">${prazoIntPct >= 14 ? fmtBRL(prazo.totalJuros) : ''}</div>
+              <div class="stacked-seg seg-green" style="width: ${prazoSavePct.toFixed(2)}%;" title="Economia em juros: ${fmtBRL(prazoSave)} (${fmtPct(prazoSavePct, 1)})">${prazoSavePct >= 12 ? fmtBRL(prazoSave) : ''}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('barNoteTab2').style.display = isInt ? 'none' : 'block';
+    }
+
+    function setTab2Table(scen) {
+      state2.tableScen = scen;
+      document.getElementById('btnT2Orig').className = scen === 'orig' ? 'btn-toggle active-gray' : 'btn-toggle';
+      document.getElementById('btnT2Parc').className = scen === 'parc' ? 'btn-toggle active' : 'btn-toggle';
+      document.getElementById('btnT2Prazo').className = scen === 'prazo' ? 'btn-toggle active-green' : 'btn-toggle';
+      renderTab2Table();
+    }
+
+    function toggleExpand2() {
+      state2.expanded = !state2.expanded;
+      renderTab2Table();
+    }
+
+    function renderTab2Table() {
+      if (!state2.valid) return;
+      const data = state2[state2.tableScen];
+      const rows = data.rows;
+      const total = rows.length;
+      const expandBtn = document.getElementById('btnExpand2');
+
+      if (total > 12) {
+        expandBtn.style.display = 'inline-block';
+        expandBtn.textContent = state2.expanded ? 'Recolher tabela' : 'Expandir todas as parcelas';
+      } else {
+        expandBtn.style.display = 'none';
+      }
+
+      let displayRows = rows;
+      if (total > 12 && !state2.expanded) {
+        const keep = new Set();
+        for (let i = 0; i < 6; i++) keep.add(i);
+        rows.forEach((r, idx) => { if (r.extra > 0) keep.add(idx); });
+        keep.add(total - 1);
+        const sorted = Array.from(keep).sort((a, b) => a - b);
+        displayRows = [];
+        let prev = -1;
+        sorted.forEach(idx => {
+          if (prev !== -1 && idx > prev + 1) displayRows.push(null);
+          displayRows.push(rows[idx]);
+          prev = idx;
+        });
+      }
+
+      document.getElementById('tbodyTab2').innerHTML = displayRows.map(r => {
+        if (!r) {
+          return `<tr class="ellipsis-row"><td colspan="7">… parcelas intermediárias ocultas …</td></tr>`;
+        }
+        const cls = r.extra > 0 ? 'class="extra-highlight"' : '';
+        return `
+          <tr ${cls}>
+            <td>${r.k}</td>
+            <td>${fmtDec(r.sdInit)}</td>
+            <td>${fmtDec(r.juros)}</td>
+            <td>${fmtDec(r.aReg)}</td>
+            <td class="extra-amt">${r.extra > 0 ? fmtDec(r.extra) : '—'}</td>
+            <td>${fmtDec(r.pmtTotal)}</td>
+            <td>${fmtDec(r.sdFinal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('tfootTab2').innerHTML = `
+        <tr>
+          <td>Total</td>
+          <td>—</td>
+          <td>${fmtDec(data.totalJuros)}</td>
+          <td>${fmtDec(data.totalAmortReg)}</td>
+          <td>${fmtDec(data.totalExtra)}</td>
+          <td>${fmtDec(data.totalPago)}</td>
+          <td>—</td>
+        </tr>
+      `;
+    }
+
+    /* ==========================================================================
+       8. INICIALIZAÇÃO
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Na Aba 1, alterar qualquer campo oculta os resultados anteriores até clicar em "Calcular e Comparar"
+      bindCurrencyMask(document.getElementById('pv1'), invalidateTab1);
+      bindRateMask(document.getElementById('rate1'), () => { updateRateHint(1); invalidateTab1(); });
+      bindIntMask(document.getElementById('n1'), invalidateTab1);
+      bindIntMask(document.getElementById('lookup1'), updateTab1Lookup);
+
+      // Na Aba 2, alterar qualquer campo oculta os resultados anteriores até clicar em "Simular Amortização Extraordinária"
+      bindCurrencyMask(document.getElementById('pv2'), invalidateTab2);
+      bindRateMask(document.getElementById('rate2'), () => { updateRateHint(2); invalidateTab2(); });
+      bindIntMask(document.getElementById('n2'), invalidateTab2);
+      document.getElementById('sys2').addEventListener('change', invalidateTab2);
+
+      addExtraRow();
+      updateRateHint(1);
+      updateRateHint(2);
+
+      // Permite abrir diretamente a aba de Amortização Extraordinária via link (#amortizacao)
+      if (window.location.hash === '#amortizacao') {
+        switchModuleTab(2);
+      }
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state1.valid) renderTab1Chart();
+          if (state2.valid) renderTab2SmoothChart();
+        }, 120);
+      });
+    });
+  </script>
+</body>
+</html>
