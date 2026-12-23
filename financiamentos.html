@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="Marco Aurélio Pires — PROFMAT/UFMT">
   <meta name="description" content="Suíte Digital de Financiamentos (SAC, Tabela Price e Amortização Extraordinária) — Produto Educacional PROFMAT/UFMT.">
-  <title>Financiamentos: SAC, Price e Amortização | PROFMAT/UFMT</title>
+  <title>Price vs SAC | PROFMAT/UFMT</title>
   <style>
     /* ==========================================================================
        1. DESIGN SYSTEM & VARIÁVEIS SEMÂNTICAS (SEM DEPENDÊNCIAS EXTERNAS)
@@ -1069,7 +1069,7 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="header-titles">
-        <h1>Financiamentos: SAC, Price e Amortização</h1>
+        <h1 id="pageTitle">Analise os Cenários: Price vs SAC</h1>
         <span class="header-subtitle">Suíte Digital — Produto Educacional PROFMAT/UFMT</span>
       </div>
 
@@ -1874,6 +1874,25 @@
       const btn2 = document.getElementById('tabBtn2');
       const panel1 = document.getElementById('panel1');
       const panel2 = document.getElementById('panel2');
+      const pageTitle = document.getElementById('pageTitle');
+
+      // Atualiza o título principal e o título da aba do navegador conforme a ferramenta ativa
+      if (pageTitle) {
+        pageTitle.textContent = isTab1
+          ? 'Analise os Cenários: Price vs SAC'
+          : 'Simule Amortizações Extraordinárias no Financiamento';
+      }
+      document.title = isTab1
+        ? 'Price vs SAC | PROFMAT/UFMT'
+        : 'Amortização Extraordinária | PROFMAT/UFMT';
+
+      // Mantém a URL sincronizada com a aba selecionada (facilita recarregar ou compartilhar)
+      try {
+        const targetHash = isTab1 ? '' : '#amortizacao';
+        if (window.location.hash !== targetHash) {
+          history.replaceState(null, '', window.location.pathname + window.location.search + targetHash);
+        }
+      } catch (_) {}
 
       btn1.classList.toggle('active', isTab1);
       btn2.classList.toggle('active', !isTab1);
