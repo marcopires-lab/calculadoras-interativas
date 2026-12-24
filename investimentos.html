@@ -120,6 +120,7 @@
       font-family: inherit;
       font-size: 0.83rem;
       font-weight: 600;
+      line-height: 1.5;
       padding: 0.56rem 0.9rem;
       border-radius: 10px 10px 0 0;
       color: #dbeafe;
@@ -1645,6 +1646,7 @@
       piY: 0,
       rM: 0,
       rY: 0,
+      rAcum: 0, // Armazena a rentabilidade real acumulada para colorir o gráfico corretamente
       nInput: 0,
       nUnit: 'years',
       nMonths: 0,
@@ -1967,6 +1969,7 @@
         stateInf.piY = piY;
         stateInf.rM = rM;
         stateInf.rY = rY;
+        stateInf.rAcum = rAcum;
         stateInf.nInput = nInput;
         stateInf.nUnit = nUnit;
         stateInf.nMonths = nMonths;
