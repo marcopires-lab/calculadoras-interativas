@@ -94,7 +94,7 @@
     }
 
     .header-titles h1 {
-      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+      font-size: clamp(1.2rem, 2.2vw, 1.6rem);
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.2;
@@ -106,14 +106,15 @@
       font-weight: 500;
     }
 
-    /* Barra de abas estilo navegador conectada à borda inferior */
+    /* Barra compacta de 6 abas sincronizada com index.html e investimentos.html */
     .browser-tabs-outer {
       display: flex;
       flex-wrap: nowrap;
       align-items: flex-end;
-      gap: 4px;
+      gap: 3px;
       overflow-x: auto;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
 
     .browser-tabs-outer::-webkit-scrollbar {
@@ -124,15 +125,17 @@
       text-decoration: none;
       white-space: nowrap;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.83rem;
       font-weight: 600;
-      padding: 0.6rem 1.15rem;
+      line-height: 1.5;
+      padding: 0.56rem 0.9rem;
       border-radius: 10px 10px 0 0;
       color: #dbeafe;
       background-color: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-bottom: none;
       cursor: pointer;
+      flex-shrink: 0;
       transition: background-color 0.18s ease, color 0.18s ease;
     }
 
@@ -1041,6 +1044,9 @@
       .main-wrap {
         padding: 0 12px;
       }
+      .header-inner {
+        padding: 0 12px;
+      }
       .compare-grid {
         grid-template-columns: 1fr;
       }
@@ -1076,9 +1082,10 @@
       <nav class="browser-tabs-outer" aria-label="Navegação das Calculadoras Interativas">
         <a class="nav-tab" href="index.html">Juros Embutidos</a>
         <button type="button" class="nav-tab active" id="tabBtn1" aria-current="page" aria-controls="panel1" onclick="switchModuleTab(1)">Price vs SAC</button>
-        <button type="button" class="nav-tab" id="tabBtn2" aria-controls="panel2" onclick="switchModuleTab(2)">Amortização Extraordinária</button>
-        <!-- <a class="nav-tab" href="juros-compostos.html">Juros Compostos</a> -->
-        <!-- <a class="nav-tab" href="investimentos.html">Investimentos</a> -->
+        <button type="button" class="nav-tab" id="tabBtn2" aria-controls="panel2" onclick="switchModuleTab(2)">Amortização</button>
+        <a class="nav-tab" href="investimentos.html#inflacao">Inflação</a>
+        <a class="nav-tab" href="investimentos.html#acumulacao">Reserva e Metas</a>
+        <a class="nav-tab" href="investimentos.html#renda-passiva">Renda Passiva</a>
       </nav>
     </div>
   </header>
