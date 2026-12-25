@@ -4,12 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="Marco Aurélio Pires — PROFMAT/UFMT">
-  <meta name="description" content="Calculadoras Interativas de Investimentos (Inflação e Equação de Fisher) — Produto Educacional PROFMAT/UFMT.">
+  <meta name="description" content="Calculadoras Interativas de Investimentos (Inflação, Equação de Fisher, Reserva de Emergência e Metas) — Produto Educacional PROFMAT/UFMT.">
   <title>Inflação e Taxa Real | PROFMAT/UFMT</title>
   <style>
-    /* ==========================================================================
-       1. DESIGN SYSTEM & VARIÁVEIS SEMÂNTICAS (SEM DEPENDÊNCIAS EXTERNAS)
-       ========================================================================== */
     :root {
       --bg-page: #f4f6fa;
       --bg-card: #ffffff;
@@ -19,7 +16,6 @@
       --text-muted: #475569;
       --text-subtle: #64748b;
 
-      /* Paleta institucional alinhada ao index.html e financiamentos.html */
       --navy: #1e3a8a;
       --navy-hover: #172554;
       --navy-soft: #eff6ff;
@@ -28,6 +24,7 @@
       --gray: #64748b;
       --gray-soft: #f8fafc;
       --green: #15803d;
+      --green-bar: #16a34a;
       --green-soft: #dcfce7;
       --green-row: #ecfdf5;
       --danger: #b91c1c;
@@ -62,9 +59,6 @@
       flex-direction: column;
     }
 
-    /* ==========================================================================
-       2. CABEÇALHO E BARRA COMPACTA COM AS 6 ABAS (ESTILO NAVEGADOR)
-       ========================================================================== */
     .site-header {
       background-color: var(--navy);
       color: #ffffff;
@@ -145,9 +139,6 @@
       font-weight: 700;
     }
 
-    /* ==========================================================================
-       3. CONTAINER PRINCIPAL E PAINÉIS DE ABAS
-       ========================================================================== */
     .main-wrap {
       max-width: 1360px;
       width: 100%;
@@ -170,9 +161,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ==========================================================================
-       4. CARDS, FORMULÁRIOS, MÁSCARAS E ATALHOS RÁPIDOS
-       ========================================================================== */
     .card {
       background-color: var(--bg-card);
       border: 1px solid var(--border);
@@ -194,10 +182,17 @@
       gap: 0.5rem;
     }
 
-    /* Proporção pensada para nunca cortar "% ao mês (a.m.)" ou "% ao ano (a.a.)" */
     .form-grid-4 {
       display: grid;
       grid-template-columns: minmax(165px, 0.96fr) minmax(245px, 1.32fr) minmax(245px, 1.32fr) minmax(160px, 0.9fr);
+      gap: 0.9rem;
+      align-items: start;
+      margin-bottom: 0.9rem;
+    }
+
+    .form-grid-4-even {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(245px, 1.3fr) minmax(175px, 0.95fr);
       gap: 0.9rem;
       align-items: start;
       margin-bottom: 0.9rem;
@@ -298,7 +293,6 @@
       box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
     }
 
-    /* Caixa numérica enxuta para liberar espaço total ao seletor de período da taxa */
     .rate-row:not(.term-row) input.std-input {
       flex: 0 0 78px;
       width: 78px;
@@ -331,7 +325,113 @@
       padding: 0.6rem 0.4rem;
     }
 
-    /* Barra de atalhos rápidos para o rendimento nominal líquido */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+
+    .mode-btn {
+      padding: 0.62rem 0.75rem;
+      background-color: #f8fafc;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.3;
+      transition: all 0.16s ease;
+    }
+
+    .mode-btn small {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+      background-color: #f0f7ff;
+    }
+
+    .mode-btn.active {
+      background-color: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .mode-btn.active small {
+      color: #dbeafe;
+    }
+
+    .reserve-helper {
+      margin-bottom: 0.95rem;
+      padding: 0.75rem 0.9rem;
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+    }
+
+    .reserve-helper-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: block;
+    }
+
+    .reserve-helper-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .reserve-helper-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .reserve-helper-controls .money-wrap {
+      width: 155px;
+    }
+
+    .reserve-helper-controls .money-wrap input {
+      padding: 0.44rem 0.55rem;
+      font-size: 0.88rem;
+    }
+
+    .btn-chip {
+      background-color: #ffffff;
+      color: var(--navy);
+      border: 1px solid #93c5fd;
+      border-radius: var(--radius-sm);
+      padding: 0.44rem 0.68rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-chip:hover {
+      background-color: #dbeafe;
+      border-color: var(--navy);
+    }
+
     .preset-bar {
       margin-bottom: 0.95rem;
       padding: 0.72rem 0.88rem;
@@ -387,7 +487,6 @@
       color: var(--navy);
     }
 
-    /* Destaque em azul claro perceptível quando a opção rápida está selecionada */
     .preset-btn.active {
       background-color: #dbeafe;
       border-color: #2563eb;
@@ -462,6 +561,12 @@
       color: #991b1b;
     }
 
+    .inline-alert.warn {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
     .stale-notice {
       display: none;
       margin-top: 0.7rem;
@@ -505,9 +610,6 @@
       margin-bottom: 0.45rem;
     }
 
-    /* ==========================================================================
-       5. 3 CARDS RETANGULARES EMPILHADOS (GRADE 2x3 ALINHADA)
-       ========================================================================== */
     .rect-stack {
       display: flex;
       flex-direction: column;
@@ -559,7 +661,6 @@
       gap: 0.85rem 1.25rem;
     }
 
-    /* Dois cards verticais lado a lado (Nominal vs. Real) para comparação direta */
     .compare-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -594,14 +695,8 @@
       border-bottom: 1px dashed var(--border);
     }
 
-    .kv-row:first-child {
-      padding-top: 0.1rem;
-    }
-
-    .kv-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0.1rem;
-    }
+    .kv-row:first-child { padding-top: 0.1rem; }
+    .kv-row:last-child { border-bottom: none; padding-bottom: 0.1rem; }
 
     .kv-meta {
       display: flex;
@@ -665,9 +760,6 @@
     .text-danger { color: var(--danger) !important; }
     .text-gray { color: var(--gray) !important; }
 
-    /* ==========================================================================
-       6. CAIXA DIDÁTICA — SUBTRAÇÃO SIMPLES VS. EQUAÇÃO DE FISHER
-       ========================================================================== */
     .fisher-box {
       background-color: #f8fafc;
       border: 1px solid var(--border);
@@ -693,7 +785,6 @@
       color: var(--navy);
     }
 
-    /* Fórmula em fração serifada (padrão tipográfico da dissertação) */
     .fisher-formula {
       display: inline-flex;
       align-items: center;
@@ -792,7 +883,7 @@
     .fisher-explain {
       font-size: 0.89rem;
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
       margin-bottom: 0.5rem;
     }
 
@@ -802,13 +893,124 @@
       background-color: #ffffff;
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius-sm);
-      padding: 0.55rem 0.85rem;
-      line-height: 1.45;
+      padding: 0.6rem 0.85rem;
+      line-height: 1.5;
     }
 
-    /* ==========================================================================
-       7. GRÁFICO SVG, TOOLTIP, LEGENDA E CONSULTA DE PERÍODO
-       ========================================================================== */
+    .stacked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+      margin-top: 0.55rem;
+    }
+
+    .stacked-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .stacked-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.35rem 0.9rem;
+      font-size: 0.89rem;
+    }
+
+    .stacked-name {
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .stacked-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.2rem 0.45rem;
+      align-items: center;
+    }
+
+    .stacked-track {
+      width: 100%;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      background-color: #e2e8f0;
+      border: 1px solid #cbd5e1;
+    }
+
+    .stacked-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      padding: 0 0.4rem;
+      font-variant-numeric: tabular-nums;
+      transition: width 0.3s ease;
+    }
+
+    .seg-orange { background-color: var(--orange); }
+    .seg-navy { background-color: var(--navy); }
+    .seg-green { background-color: var(--green-bar); }
+    .seg-gray { background-color: var(--gray); }
+
+    .stacked-track.track-montante {
+      background-color: transparent;
+      border: none;
+    }
+
+    .seg-opportunity {
+      background: repeating-linear-gradient(
+        -45deg,
+        #f1f5f9,
+        #f1f5f9 5px,
+        #e2e8f0 5px,
+        #e2e8f0 9px
+      );
+      border: 1.5px dashed #94a3b8;
+      border-left: none;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .legend-opp-swatch {
+      width: 14px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      background: repeating-linear-gradient(
+        -45deg,
+        #f1f5f9,
+        #f1f5f9 3px,
+        #e2e8f0 3px,
+        #e2e8f0 6px
+      );
+      border: 1.5px dashed #94a3b8;
+    }
+
+    .bar-note {
+      margin-top: 0.85rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
     .chart-stage {
       position: relative;
       width: 100%;
@@ -845,9 +1047,9 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.75rem 1.3rem;
-      margin-top: 0.45rem;
-      font-size: 0.83rem;
+      gap: 0.65rem 1.25rem;
+      margin-top: 0.5rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-muted);
     }
@@ -855,7 +1057,7 @@
     .legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.42rem;
     }
 
     .legend-dot {
@@ -865,10 +1067,17 @@
       display: inline-block;
     }
 
-    .legend-dash {
-      width: 18px;
+    .legend-line {
+      width: 20px;
       height: 0;
-      border-top: 2.5px dashed #64748b;
+      border-top: 2.2px solid #1e3a8a;
+      display: inline-block;
+    }
+
+    .legend-dash {
+      width: 20px;
+      height: 0;
+      border-top: 2.2px dashed #64748b;
       display: inline-block;
     }
 
@@ -907,18 +1116,15 @@
     .lookup-readout {
       flex: 1;
       min-width: 240px;
-      font-size: 0.87rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.35rem 0.85rem;
+      gap: 0.35rem 0.8rem;
     }
 
-    /* ==========================================================================
-       8. TABELA COMPLETA (SEM SCROLL HORIZONTAL NO DESKTOP)
-       ========================================================================== */
     .table-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -939,7 +1145,7 @@
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-variant-numeric: tabular-nums;
     }
 
@@ -947,7 +1153,7 @@
       background-color: #f1f5f9;
       color: var(--text);
       font-weight: 700;
-      padding: 0.65rem 0.55rem;
+      padding: 0.65rem 0.5rem;
       text-align: right;
       border-bottom: 2px solid var(--border-strong);
       overflow: hidden;
@@ -960,8 +1166,14 @@
       text-align: center;
     }
 
+    table.fin-table thead th.col-action,
+    table.fin-table tbody td.col-action,
+    table.fin-table tfoot td.col-action {
+      text-align: left;
+    }
+
     table.fin-table tbody td {
-      padding: 0.5rem 0.55rem;
+      padding: 0.5rem 0.5rem;
       text-align: right;
       border-bottom: 1px solid var(--border);
       color: var(--text);
@@ -972,6 +1184,11 @@
 
     table.fin-table tbody tr:nth-child(even) {
       background-color: #f8fafc;
+    }
+
+    table.fin-table tbody tr.meta-hit-row {
+      background-color: var(--green-row) !important;
+      font-weight: 700;
     }
 
     table.fin-table tbody tr.ellipsis-row td {
@@ -986,7 +1203,7 @@
       background-color: #e2e8f0;
       font-weight: 700;
       color: var(--text);
-      padding: 0.65rem 0.55rem;
+      padding: 0.65rem 0.5rem;
       text-align: right;
       border-top: 2px solid #94a3b8;
     }
@@ -997,9 +1214,6 @@
       color: var(--text-subtle);
     }
 
-    /* ==========================================================================
-       9. RODAPÉ INSTITUCIONAL
-       ========================================================================== */
     .site-footer {
       margin-top: auto;
       background-color: #ffffff;
@@ -1015,11 +1229,9 @@
       color: var(--text-muted);
     }
 
-    /* ==========================================================================
-       10. RESPONSIVIDADE (TABLET E CELULAR)
-       ========================================================================== */
     @media (max-width: 1080px) {
-      .form-grid-4 {
+      .form-grid-4,
+      .form-grid-4-even {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
@@ -1031,15 +1243,13 @@
     }
 
     @media (max-width: 700px) {
-      .main-wrap {
-        padding: 0 12px;
-      }
-      .header-inner {
-        padding: 0 12px;
-      }
+      .main-wrap { padding: 0 12px; }
+      .header-inner { padding: 0 12px; }
       .form-grid-4,
+      .form-grid-4-even,
       .rect-grid,
-      .compare-grid {
+      .compare-grid,
+      .mode-switcher {
         grid-template-columns: 1fr;
       }
       .preset-group {
@@ -1051,7 +1261,7 @@
         -webkit-overflow-scrolling: touch;
       }
       table.fin-table {
-        min-width: 660px;
+        min-width: 700px;
       }
       table.fisher-table {
         min-width: 540px;
@@ -1071,7 +1281,6 @@
 </head>
 <body>
 
-  <!-- CABEÇALHO E BARRA COM AS 6 ABAS -->
   <header class="site-header">
     <div class="header-inner">
       <div class="header-titles">
@@ -1091,9 +1300,6 @@
   </header>
 
   <main class="main-wrap">
-    <!-- ======================================================================
-         ABA 4 — ENCONTRO 6: INFLAÇÃO, PODER DE COMPRA E EQUAÇÃO DE FISHER
-         ====================================================================== -->
     <section id="panelInf" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtnInf">
       <div class="card">
         <form id="formInf" onsubmit="event.preventDefault(); calculateInflation();">
@@ -1175,18 +1381,14 @@
         </form>
       </div>
 
-      <!-- Estado vazio inicial -->
       <div id="emptyInf" class="card">
         <div class="empty-state">
           Informe o <strong>Valor inicial (hoje)</strong>, o <strong>Rendimento nominal líquido</strong> (ou clique em uma opção rápida acima), a <strong>Inflação (IPCA)</strong> e o <strong>Prazo</strong>. Depois clique em <strong>Calcular Poder de Compra</strong>.
         </div>
       </div>
 
-      <!-- Resultados da aba Inflação -->
       <div id="resultsInf" style="display: none;">
-        <!-- CARD DE REFERÊNCIA NO TOPO + 2 CARDS VERTICAIS LADO A LADO (NOMINAL VS. REAL) -->
         <div class="rect-stack">
-          <!-- Card de referência no topo: Dinheiro parado -->
           <div class="rect-card accent-orange">
             <div class="rect-head">
               <span class="rect-title">Dinheiro Parado (Debaixo do Colchão)</span>
@@ -1227,7 +1429,6 @@
           </div>
 
           <div class="compare-grid">
-            <!-- Card esquerdo: Visão Nominal -->
             <div class="rect-card accent-navy">
               <div class="rect-head">
                 <span class="rect-title">Investimento: Visão Nominal (no extrato)</span>
@@ -1279,7 +1480,6 @@
               </div>
             </div>
 
-            <!-- Card direito: Visão Real (Equação de Fisher) -->
             <div class="rect-card accent-green" id="realCard">
               <div class="rect-head">
                 <span class="rect-title">Investimento: Visão Real (Equação de Fisher)</span>
@@ -1333,7 +1533,6 @@
           </div>
         </div>
 
-        <!-- CAIXA DIDÁTICA: SUBTRAÇÃO SIMPLES VS. EQUAÇÃO DE FISHER -->
         <div class="fisher-box">
           <div class="fisher-box-head">
             <h3>Subtração simples vs. Equação de Fisher</h3>
@@ -1369,7 +1568,6 @@
           <p id="fisherAnchor" class="fisher-anchor"></p>
         </div>
 
-        <!-- GRÁFICO SVG: EVOLUÇÃO NOMINAL VS. PODER DE COMPRA REAL -->
         <div class="card">
           <div class="card-heading">
             <span>Evolução: Nominal vs. Poder de Compra Real</span>
@@ -1393,7 +1591,6 @@
           </div>
         </div>
 
-        <!-- TABELA COMPLETA -->
         <div class="card">
           <div class="card-heading">
             <span>Tabela completa</span>
@@ -1435,40 +1632,285 @@
       </div>
     </section>
 
-    <!-- ======================================================================
-         ABA 5 — RESERVA DE EMERGÊNCIA E METAS (EM CONSTRUÇÃO — ENCONTRO 7)
-         ====================================================================== -->
     <section id="panelAcum" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnAcum">
       <div class="card">
-        <div class="placeholder-state">
-          <h2>Reserva de Emergência e Metas — Encontro 7</h2>
-          <p>Esta aba está reservada para a próxima etapa de construção, após a validação da aba <strong>Inflação</strong> e do <strong>Encontro 6</strong>.</p>
+        <div class="reserve-helper" id="reserveHelperBar">
+          <div>
+            <span class="reserve-helper-title">Dimensionar Reserva de Emergência pela despesa essencial</span>
+            <span class="reserve-helper-sub">Informe seu gasto mensal essencial e clique no número de meses para preencher a meta (padrão recomendado: 6 meses).</span>
+          </div>
+          <div class="reserve-helper-controls">
+            <div class="money-wrap">
+              <span class="money-prefix">R$</span>
+              <input type="text" id="despesaMensalAcum" inputmode="numeric" value="0,00" autocomplete="off" aria-label="Despesa mensal essencial">
+            </div>
+            <button type="button" class="btn-chip" onclick="applyReserveTarget(3)">3 meses</button>
+            <button type="button" class="btn-chip" onclick="applyReserveTarget(6)">6 meses</button>
+            <button type="button" class="btn-chip" onclick="applyReserveTarget(9)">9 meses</button>
+            <button type="button" class="btn-chip" onclick="applyReserveTarget(12)">12 meses</button>
+          </div>
+        </div>
+
+        <div class="mode-switcher" role="group" aria-label="Modo de simulação de reserva e metas">
+          <button type="button" class="mode-btn active" id="modeBtnAporte" onclick="setAcumMode('aporte')">
+            Quanto aportar por mês
+            <small>Tenho a meta e o prazo</small>
+          </button>
+          <button type="button" class="mode-btn" id="modeBtnTempo" onclick="setAcumMode('tempo')">
+            Em quanto tempo atinjo
+            <small>Tenho a meta e o aporte mensal</small>
+          </button>
+          <button type="button" class="mode-btn" id="modeBtnMontante" onclick="setAcumMode('montante')">
+            Quanto vou acumular
+            <small>Tenho o aporte mensal e o prazo</small>
+          </button>
+        </div>
+
+        <form id="formAcum" onsubmit="event.preventDefault(); calculateAcum();">
+          <div class="form-grid-4-even">
+            <div class="form-group" id="grpMetaAcum">
+              <label for="metaAcum">Meta desejada (R$)</label>
+              <div class="money-wrap">
+                <span class="money-prefix">R$</span>
+                <input type="text" id="metaAcum" inputmode="numeric" value="0,00" autocomplete="off">
+              </div>
+              <span class="field-hint">Ex.: reserva de 6 meses ou objetivo</span>
+            </div>
+
+            <div class="form-group" id="grpPvAcum">
+              <label for="pvAcum">Valor inicial (hoje)</label>
+              <div class="money-wrap">
+                <span class="money-prefix">R$</span>
+                <input type="text" id="pvAcum" inputmode="numeric" value="0,00" autocomplete="off">
+              </div>
+              <span class="field-hint">Quanto você já tem guardado (pode ser R$ 0,00)</span>
+            </div>
+
+            <div class="form-group" id="grpPmtAcum" style="display: none;">
+              <label for="pmtAcum">Aporte mensal (R$)</label>
+              <div class="money-wrap">
+                <span class="money-prefix">R$</span>
+                <input type="text" id="pmtAcum" inputmode="numeric" value="0,00" autocomplete="off">
+              </div>
+              <span class="field-hint">Valor guardado ao final de cada mês</span>
+            </div>
+
+            <div class="form-group" id="grpRateAcum">
+              <label for="rateAcum">Rendimento líquido</label>
+              <div class="rate-row">
+                <input type="text" id="rateAcum" class="std-input" inputmode="numeric" value="0,00" autocomplete="off">
+                <select id="rateTypeAcum" class="std-select" onchange="markCustomPresetAcum(); updateRateHintAcum(); invalidateAcum();">
+                  <option value="month">% ao mês (a.m.)</option>
+                  <option value="year" selected>% ao ano (a.a.)</option>
+                </select>
+              </div>
+              <span id="rateHintAcum" class="field-hint accent">Equivalente a 0,00% a.m.</span>
+            </div>
+
+            <div class="form-group" id="grpTermAcum">
+              <label for="nAcum">Prazo</label>
+              <div class="rate-row term-row">
+                <input type="text" id="nAcum" class="std-input" inputmode="numeric" value="0" autocomplete="off">
+                <select id="nUnitAcum" class="std-select" onchange="updateTermHintAcum(); invalidateAcum();">
+                  <option value="months">meses</option>
+                  <option value="years" selected>anos</option>
+                </select>
+              </div>
+              <span id="termHintAcum" class="field-hint">Total: 0 meses</span>
+            </div>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">Referência de mercado (maio/2026) — opções rápidas de rendimento líquido (você pode editar livremente):</span>
+            <div class="preset-group" id="presetGroupAcum" role="group" aria-label="Opções predefinidas de aplicação para reserva e metas">
+              <button type="button" class="preset-btn" id="presetColchaoAcum" aria-pressed="false" onclick="selectPresetAcum('colchao', '0', 'year', this)">
+                Dinheiro Parado (Debaixo do Colchão)
+                <small>0,00% a.a. · sem rendimento</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetPoupancaAcum" aria-pressed="false" onclick="selectPresetAcum('poupanca', '680', 'year', this)">
+                Poupança
+                <small>~6,80% a.a. (~0,55% a.m.)</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetCdbAcum" aria-pressed="false" onclick="selectPresetAcum('cdb', '1069', 'year', this)">
+                CDB / Tesouro Selic
+                <small>~10,69% a.a. (~0,85% a.m.)</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetOutroAcum" aria-pressed="false" onclick="selectPresetAcum('outro', '', 'year', this)">
+                Outra aplicação
+                <small>Digitar taxa livremente</small>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="btnCalcAcum">Calcular Plano de Reserva / Meta</button>
+
+          <div id="alertAcum" class="inline-alert error" role="alert"></div>
+          <div id="warnAcum" class="inline-alert warn" role="status"></div>
+          <div id="staleAcum" class="stale-notice" role="status">
+            Os dados foram alterados. Clique em <strong>Calcular Plano de Reserva / Meta</strong> para atualizar os resultados.
+          </div>
+        </form>
+      </div>
+
+      <div id="emptyAcum" class="card">
+        <div class="empty-state">
+          Escolha o modo de cálculo acima, preencha os campos (você pode usar o auxiliar de <strong>Reserva de Emergência</strong> e as opções rápidas de rendimento) e clique em <strong>Calcular Plano de Reserva / Meta</strong>.
+        </div>
+      </div>
+
+      <div id="resultsAcum" style="display: none;">
+        <div class="rect-stack">
+          <div class="rect-card accent-navy">
+            <div class="rect-head">
+              <span class="rect-title" id="acumMainTitle">Resumo do Plano</span>
+              <span class="pill pill-navy" id="acumMainPill">—</span>
+            </div>
+            <div class="rect-grid">
+              <div class="rect-cell">
+                <span class="rect-label" id="acumCard1Label">Aporte mensal necessário</span>
+                <span class="rect-value text-navy" id="acumCard1Val">—</span>
+                <span class="rect-sub" id="acumCard1Sub"></span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label" id="acumCard2Label">Montante final</span>
+                <span class="rect-value" id="acumCard2Val">—</span>
+                <span class="rect-sub" id="acumCard2Sub"></span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Valor inicial</span>
+                <span class="rect-value text-orange" id="acumCardInitVal">—</span>
+                <span class="rect-sub">Capital já disponível no mês 0</span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Total do próprio bolso</span>
+                <span class="rect-value text-navy" id="acumCardPocketVal">—</span>
+                <span class="rect-sub" id="acumCardPocketSub"></span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Rendimento em juros compostos</span>
+                <span class="rect-value text-green" id="acumCardJurosVal">—</span>
+                <span class="rect-sub" id="acumCardJurosSub"></span>
+              </div>
+              <div class="rect-cell">
+                <span class="rect-label">Taxa líquida adotada</span>
+                <span class="rect-value" id="acumCardRateVal">—</span>
+                <span class="rect-sub" id="acumCardRateSub"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fisher-box">
+          <div class="fisher-box-head">
+            <h3>Segurança e liquidez na formação da reserva</h3>
+          </div>
+
+          <p class="fisher-explain">
+            <strong>Exemplo de aplicação com liquidez diária:</strong> Tesouro Selic, CDB com liquidez diária (100% do CDI em instituição sólida com cobertura do FGC), conta remunerada de resgate imediato ou Poupança.
+            <span class="pill pill-navy" style="margin-left: 0.35rem;">Referência de mercado (maio/2026)</span>
+          </p>
+          <p class="fisher-anchor">
+            Na formação da reserva de emergência, a prioridade é segurança e disponibilidade imediata para resgatar o recurso no momento em que precisar dela. <strong>O pior cenário é sempre guardar o dinheiro parado em casa</strong>.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-heading">
+            <span id="acumBarsTitle">Comparação entre cenários</span>
+          </div>
+
+          <div class="chart-legend" id="legendBarsAcum" style="justify-content: flex-start; margin-top: 0; margin-bottom: 0.8rem;">
+            <span class="legend-item"><span class="legend-dot" style="background: #ea580c;"></span> Valor inicial</span>
+            <span class="legend-item"><span class="legend-dot" style="background: #1e3a8a;"></span> Aportes mensais</span>
+            <span class="legend-item"><span class="legend-dot" style="background: #16a34a;"></span> Juros compostos</span>
+          </div>
+
+          <div id="barsAcum" class="stacked-list"></div>
+          <p id="barNoteAcum" class="bar-note"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-heading">
+            <span>Evolução do patrimônio: Investimento do próprio bolso vs. Montante acumulado com rendimento</span>
+          </div>
+
+          <div class="chart-stage" id="stageAcum">
+            <svg id="svgAcum" class="svg-chart" viewBox="0 0 820 330" role="img" aria-label="Evolução do patrimônio comparando dinheiro parado, poupança, CDB ou Tesouro Selic e outra aplicação"></svg>
+            <div id="tooltipAcum" class="chart-tooltip"></div>
+          </div>
+
+          <div class="chart-legend" id="legendAcum"></div>
+          <p id="chartNoteAcum" class="table-footnote" style="text-align: center; margin-top: 0.45rem;"></p>
+
+          <div class="lookup-bar">
+            <div class="lookup-input-group">
+              <label for="lookupAcum">Consultar mês específico:</label>
+              <input type="text" id="lookupAcum" class="std-input" inputmode="numeric" placeholder="Ex.: 6" data-allow-empty="1" autocomplete="off">
+            </div>
+            <div id="lookupOutAcum" class="lookup-readout">
+              Digite o número de um mês para comparar o valor investido do próprio bolso e o montante acumulado em cada aplicação.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-heading">
+            <span>Tabela completa (cenário selecionado)</span>
+          </div>
+
+          <div class="table-toolbar">
+            <span id="tableSubtitleAcum" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">Evolução mensal detalhada</span>
+            <button type="button" id="btnExpandAcum" class="btn-toggle" style="display: none;" onclick="toggleExpandAcum()">
+              Expandir todos os meses
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="fin-table" aria-label="Tabela mensal da evolução da reserva ou meta">
+              <colgroup>
+                <col style="width: 7%;">
+                <col style="width: 22%;">
+                <col style="width: 14%;">
+                <col style="width: 15%;">
+                <col style="width: 13%;">
+                <col style="width: 14%;">
+                <col style="width: 15%;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Mês</th>
+                  <th class="col-action">Ação realizada</th>
+                  <th>Aporte do mês</th>
+                  <th>Total do bolso</th>
+                  <th>Juros do mês</th>
+                  <th>Juros acum.</th>
+                  <th>Saldo acumulado</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyAcum"></tbody>
+              <tfoot id="tfootAcum"></tfoot>
+            </table>
+          </div>
+          <p class="table-footnote">Os aportes mensais são considerados ao final de cada mês (série postecipada).</p>
         </div>
       </div>
     </section>
 
-    <!-- ======================================================================
-         ABA 6 — RENDA PASSIVA E DECISÃO FINAL (EM CONSTRUÇÃO — ENCONTRO 8)
-         ====================================================================== -->
     <section id="panelRenda" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnRenda">
       <div class="card">
         <div class="placeholder-state">
           <h2>Renda Passiva e Decisão Final — Encontro 8</h2>
-          <p>Esta aba está reservada para a etapa final, incluindo perpetuidade real, tempo de duração de um patrimônio e comparação entre investir ou quitar dívidas.</p>
+          <p>Esta aba está reservada para a etapa final, incluindo o ponto da virada (juros &ge; aporte), perpetuidade real, tempo de duração de um patrimônio e comparação entre investir ou quitar dívidas.</p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- RODAPÉ INSTITUCIONAL -->
   <footer class="site-footer">
     <div><strong>Idealizado e desenvolvido por Marco Aurélio Pires com auxílio de Inteligência Artificial</strong> • PROFMAT/UFMT — Produto Educacional: A Matemática das Decisões Cotidianas</div>
   </footer>
 
   <script>
-    /* ==========================================================================
-       1. FORMATADORES PT-BR
-       ========================================================================== */
     const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
     const decFmt = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -1511,9 +1953,21 @@
       return Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + ' p.p.';
     }
 
-    /* ==========================================================================
-       2. MÁSCARAS DE ENTRADA (SEMPRE A PARTIR DA CASA DOS CENTÉSIMOS)
-       ========================================================================== */
+    function fmtDurationShort(months) {
+      if (months <= 0) return '0 meses';
+      const y = Math.floor(months / 12);
+      const m = months % 12;
+      if (y === 0) return `${m} ${m === 1 ? 'mês' : 'meses'}`;
+      if (m === 0) return `${y} ${y === 1 ? 'ano' : 'anos'}`;
+      return `${y} ${y === 1 ? 'ano' : 'anos'} e ${m} ${m === 1 ? 'mês' : 'meses'}`;
+    }
+
+    function fmtDurationFull(months) {
+      if (months <= 0) return '0 meses';
+      if (months < 12) return `${months} ${months === 1 ? 'mês' : 'meses'}`;
+      return `${fmtDurationShort(months)} (${months} meses)`;
+    }
+
     function formatRawCents(raw, maxDigits = 15) {
       const clean = String(raw || '').replace(/\D/g, '').replace(/^0+/, '') || '0';
       const capped = clean.slice(0, maxDigits);
@@ -1534,7 +1988,6 @@
       return parseInt(raw, 10) / 100;
     }
 
-    /* Máscara única para moeda e taxas: obriga digitação dos zeros a partir dos centésimos */
     function bindCentsMask(el, maxDigits, onUpdate) {
       if (!el || el.dataset.bound === '1') return;
       el.dataset.bound = '1';
@@ -1558,9 +2011,7 @@
       el.addEventListener('click', () => setTimeout(pinEnd, 0));
 
       el.addEventListener('keydown', (e) => {
-        // Permite atalhos de sistema (Ctrl+A, Ctrl+C, Ctrl+V etc.)
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        // Permite que teclados móveis (Unidentified/Process) passem pelo evento input
         if (e.key === 'Unidentified' || e.key === 'Process') return;
         if (['Tab', 'Enter', 'Escape'].includes(e.key)) return;
 
@@ -1584,7 +2035,6 @@
           return;
         }
 
-        // Bloqueia letras, vírgula, ponto e setas para não tirar o cursor do final
         e.preventDefault();
       });
 
@@ -1605,7 +2055,6 @@
         applyRaw(centsStr);
       });
 
-      // Fallback para digitação via teclado virtual em Android/iOS
       el.addEventListener('input', () => {
         applyRaw(el.value);
       });
@@ -1633,9 +2082,6 @@
       });
     }
 
-    /* ==========================================================================
-       3. ESTADO GLOBAL E NAVEGAÇÃO ENTRE AS 3 ABAS DESTE MÓDULO
-       ========================================================================== */
     const stateInf = {
       valid: false,
       hasCalculated: false,
@@ -1646,11 +2092,31 @@
       piY: 0,
       rM: 0,
       rY: 0,
-      rAcum: 0, // Armazena a rentabilidade real acumulada para colorir o gráfico corretamente
+      rAcum: 0,
       nInput: 0,
       nUnit: 'years',
       nMonths: 0,
       activePreset: null,
+      rows: [],
+      expanded: false
+    };
+
+    const stateAcum = {
+      mode: 'aporte',
+      valid: false,
+      hasCalculated: false,
+      activePreset: null,
+      meta: 0,
+      pv: 0,
+      pmt: 0,
+      iM: 0,
+      iY: 0,
+      nMonths: 0,
+      nPlot: 0,
+      hasCustomCurve: false,
+      selectedKey: 'colchao',
+      scenarios: [],
+      chartSeries: [],
       rows: [],
       expanded: false
     };
@@ -1700,87 +2166,8 @@
 
       if (targetKey === 'inflacao' && stateInf.valid) {
         renderInfChart();
-      }
-    }
-
-    /* ==========================================================================
-       4. DICAS DINÂMICAS E ATALHOS RÁPIDOS (ABA INFLAÇÃO)
-       ========================================================================== */
-    function updateRateHintInf(which) {
-      const inputEl = document.getElementById(`rate${which}Inf`);
-      const typeEl = document.getElementById(`rate${which}TypeInf`);
-      const hintEl = document.getElementById(`rate${which}HintInf`);
-      const r = getCentsInputNumber(inputEl) / 100;
-
-      if (typeEl.value === 'month') {
-        const eqYear = (Math.pow(1 + r, 12) - 1) * 100;
-        hintEl.textContent = `Equivalente a ${fmtPct(eqYear)} a.a.`;
-      } else {
-        const eqMonth = (Math.pow(1 + r, 1 / 12) - 1) * 100;
-        hintEl.textContent = `Equivalente a ${fmtPct(eqMonth)} a.m.`;
-      }
-    }
-
-    function updateTermHintInf() {
-      const n = parseInt(document.getElementById('nInf').value, 10) || 0;
-      const unit = document.getElementById('nUnitInf').value;
-      const hintEl = document.getElementById('termHintInf');
-
-      if (unit === 'years') {
-        const months = n * 12;
-        hintEl.textContent = `Total: ${months} ${months === 1 ? 'mês' : 'meses'}`;
-      } else {
-        const years = n / 12;
-        if (n === 0) {
-          hintEl.textContent = 'Total: 0 anos';
-        } else {
-          hintEl.textContent = `Equivale a ${years.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${Math.abs(years - 1) < 0.05 ? 'ano' : 'anos'}`;
-        }
-      }
-    }
-
-    function setActivePresetBtn(btnId) {
-      document.querySelectorAll('#presetGroupInf .preset-btn').forEach((btn) => {
-        const active = btn.id === btnId;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-    }
-
-    function selectPresetInf(presetKey, rawCents, rateType, clickedBtn) {
-      stateInf.activePreset = presetKey;
-      setActivePresetBtn(clickedBtn.id);
-
-      const rateInput = document.getElementById('rateNomInf');
-      const rateSelect = document.getElementById('rateNomTypeInf');
-
-      if (rawCents !== '') {
-        rateSelect.value = rateType;
-        setCentsInputValue(rateInput, rawCents, 6);
-        updateRateHintInf('Nom');
-        invalidateInf();
-      } else {
-        rateSelect.value = rateType;
-        setCentsInputValue(rateInput, '0', 6);
-        updateRateHintInf('Nom');
-        invalidateInf();
-        rateInput.focus();
-      }
-    }
-
-    function markCustomPresetInf() {
-      stateInf.activePreset = 'outro';
-      setActivePresetBtn('presetOutroInf');
-    }
-
-    function invalidateInf() {
-      if (stateInf.valid) {
-        stateInf.valid = false;
-        document.getElementById('resultsInf').style.display = 'none';
-        document.getElementById('emptyInf').style.display = 'block';
-      }
-      if (stateInf.hasCalculated) {
-        document.getElementById('staleInf').classList.add('show');
+      } else if (targetKey === 'acumulacao' && stateAcum.valid) {
+        renderAcumChart();
       }
     }
 
@@ -1795,9 +2182,6 @@
       }
     }
 
-    /* ==========================================================================
-       5. UTILITÁRIOS DE GRÁFICO SVG (EIXO X SEM SOBREPOSIÇÃO E CURVAS SUAVES)
-       ========================================================================== */
     const _measureCanvas = document.createElement('canvas');
     const _measureCtx = _measureCanvas.getContext('2d');
 
@@ -1865,9 +2249,84 @@
       return Math.max(320, w || 960);
     }
 
-    /* ==========================================================================
-       6. CÁLCULO PRINCIPAL — INFLAÇÃO, PODER DE COMPRA E EQUAÇÃO DE FISHER
-       ========================================================================== */
+    function updateRateHintInf(which) {
+      const inputEl = document.getElementById(`rate${which}Inf`);
+      const typeEl = document.getElementById(`rate${which}TypeInf`);
+      const hintEl = document.getElementById(`rate${which}HintInf`);
+      const r = getCentsInputNumber(inputEl) / 100;
+
+      if (typeEl.value === 'month') {
+        const eqYear = (Math.pow(1 + r, 12) - 1) * 100;
+        hintEl.textContent = `Equivalente a ${fmtPct(eqYear)} a.a.`;
+      } else {
+        const eqMonth = (Math.pow(1 + r, 1 / 12) - 1) * 100;
+        hintEl.textContent = `Equivalente a ${fmtPct(eqMonth)} a.m.`;
+      }
+    }
+
+    function updateTermHintInf() {
+      const n = parseInt(document.getElementById('nInf').value, 10) || 0;
+      const unit = document.getElementById('nUnitInf').value;
+      const hintEl = document.getElementById('termHintInf');
+
+      if (unit === 'years') {
+        const months = n * 12;
+        hintEl.textContent = `Total: ${months} ${months === 1 ? 'mês' : 'meses'}`;
+      } else {
+        const years = n / 12;
+        if (n === 0) {
+          hintEl.textContent = 'Total: 0 anos';
+        } else {
+          hintEl.textContent = `Equivale a ${years.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${Math.abs(years - 1) < 0.05 ? 'ano' : 'anos'}`;
+        }
+      }
+    }
+
+    function setActivePresetBtn(groupSelector, btnId) {
+      document.querySelectorAll(`${groupSelector} .preset-btn`).forEach((btn) => {
+        const active = btn.id === btnId;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function selectPresetInf(presetKey, rawCents, rateType, clickedBtn) {
+      stateInf.activePreset = presetKey;
+      setActivePresetBtn('#presetGroupInf', clickedBtn.id);
+
+      const rateInput = document.getElementById('rateNomInf');
+      const rateSelect = document.getElementById('rateNomTypeInf');
+
+      if (rawCents !== '') {
+        rateSelect.value = rateType;
+        setCentsInputValue(rateInput, rawCents, 6);
+        updateRateHintInf('Nom');
+        invalidateInf();
+      } else {
+        rateSelect.value = rateType;
+        setCentsInputValue(rateInput, '0', 6);
+        updateRateHintInf('Nom');
+        invalidateInf();
+        rateInput.focus();
+      }
+    }
+
+    function markCustomPresetInf() {
+      stateInf.activePreset = 'outro';
+      setActivePresetBtn('#presetGroupInf', 'presetOutroInf');
+    }
+
+    function invalidateInf() {
+      if (stateInf.valid) {
+        stateInf.valid = false;
+        document.getElementById('resultsInf').style.display = 'none';
+        document.getElementById('emptyInf').style.display = 'block';
+      }
+      if (stateInf.hasCalculated) {
+        document.getElementById('staleInf').classList.add('show');
+      }
+    }
+
     function calculateInflation() {
       try {
         const pv = getCentsInputNumber(document.getElementById('pvInf'));
@@ -1899,17 +2358,14 @@
 
         setInlineAlert('alertInf', '');
 
-        // Equivalência exata de taxas (composta)
         const iM = nomType === 'month' ? nomRaw : (Math.pow(1 + nomRaw, 1 / 12) - 1);
         const iY = Math.pow(1 + iM, 12) - 1;
         const piM = ipcaType === 'month' ? ipcaRaw : (Math.pow(1 + ipcaRaw, 1 / 12) - 1);
         const piY = Math.pow(1 + piM, 12) - 1;
 
-        // Equação de Fisher: r = (1 + i) / (1 + π) - 1
         const rM = (1 + iM) / (1 + piM) - 1;
         const rY = (1 + iY) / (1 + piY) - 1;
 
-        // Fatores acumulados no prazo total
         const nomFactor = Math.pow(1 + iM, nMonths);
         const ipcaFactor = Math.pow(1 + piM, nMonths);
         const realFactor = nomFactor / ipcaFactor;
@@ -1926,7 +2382,6 @@
         const piAcum = ipcaFactor - 1;
         const rAcum = realFactor - 1;
 
-        // Resultados dos 3 cards
         const idleReal = pv / ipcaFactor;
         const idleLoss = Math.max(0, pv - idleReal);
         const idleLossPct = pv > 0 ? (idleLoss / pv) * 100 : 0;
@@ -1938,7 +2393,6 @@
         const realFinal = pv * realFactor;
         const realGain = realFinal - pv;
 
-        // Monta as linhas período a período (em anos se o prazo foi digitado em anos; em meses caso contrário)
         const rows = [];
         const stepMonths = nUnit === 'years' ? 12 : 1;
         for (let t = 0; t <= nInput; t++) {
@@ -1959,7 +2413,6 @@
           });
         }
 
-        // Atualiza estado
         stateInf.valid = true;
         stateInf.hasCalculated = true;
         stateInf.pv = pv;
@@ -1980,7 +2433,6 @@
           ? `${nInput} ${nInput === 1 ? 'ano' : 'anos'} (${nMonths} ${nMonths === 1 ? 'mês' : 'meses'})`
           : `${nMonths} ${nMonths === 1 ? 'mês' : 'meses'}`;
 
-        // ---- CARD 1: Dinheiro Parado ----
         document.getElementById('idleNominal').textContent = fmtBRL(pv);
         document.getElementById('idleReal').textContent = fmtBRL(idleReal);
         document.getElementById('idleLoss').textContent = idleLoss > 0.005 ? '−' + fmtBRL(idleLoss) : 'R$ 0,00';
@@ -1992,7 +2444,6 @@
         document.getElementById('idleInfSub').textContent = `Em ${periodDesc}`;
         document.getElementById('idleOneReal').textContent = fmtBRL(1 / ipcaFactor);
 
-        // ---- CARD 2: Visão Nominal ----
         document.getElementById('nomFinal').textContent = fmtBRL(nomFinal);
         document.getElementById('nomGain').textContent = fmtSignedBRL(nomGain);
         document.getElementById('nomAcum').textContent = fmtSignedPct(iAcum * 100);
@@ -2004,7 +2455,6 @@
           ? 'Sem rendimento (igual ao colchão)'
           : 'Não desconta a inflação';
 
-        // ---- CARD 3: Visão Real (Fisher) ----
         const realCard = document.getElementById('realCard');
         const realPill = document.getElementById('realPill');
         const realFinalEl = document.getElementById('realFinal');
@@ -2058,14 +2508,11 @@
         realRateYEl.textContent = fmtSignedPct(rY * 100) + ' a.a.';
         realOneEl.textContent = fmtBRL(realFactor);
 
-        // ---- CAIXA DIDÁTICA: SUBTRAÇÃO SIMPLES VS. FISHER ----
         renderFisherBox(pv, iM, iY, iAcum, piM, piY, piAcum, rM, rY, rAcum, ipcaFactor, periodDesc);
 
-        // Exibe resultados
         document.getElementById('emptyInf').style.display = 'none';
         document.getElementById('resultsInf').style.display = 'block';
 
-        // Atualiza rótulos da consulta e tabela
         const unitLabel = nUnit === 'years' ? 'ano' : 'mês';
         document.getElementById('lookupLabelInf').textContent = `Consultar ${unitLabel} específico:`;
         document.getElementById('lookupInf').placeholder = nInput >= 12 && nUnit === 'years' ? 'Ex.: 5' : 'Ex.: 1';
@@ -2122,9 +2569,6 @@
       document.getElementById('fisherAnchor').innerHTML = `<strong>Referência concreta de preços:</strong> um produto que hoje custa <strong>${fmtBRL(pv)}</strong>, acompanhando apenas essa inflação, custará <strong>${fmtBRL(refItemCost)}</strong> ao final de ${periodDesc}.`;
     }
 
-    /* ==========================================================================
-       7. GRÁFICO SVG, CONSULTA DE PERÍODO E TABELA COMPLETA
-       ========================================================================== */
     function renderInfChart() {
       const svg = document.getElementById('svgInf');
       if (!stateInf.valid || !svg) return;
@@ -2143,7 +2587,6 @@
       const realColor = isNegative ? '#b91c1c' : '#15803d';
       const realLight = isNegative ? '#fca5a5' : '#86efac';
 
-      // Legenda dinâmica (se taxa nominal = 0%, indica que a linha real coincide com o colchão)
       document.getElementById('legendInf').innerHTML = `
         <span class="legend-item"><span class="legend-dot" style="background: #1e3a8a;"></span> Montante nominal</span>
         <span class="legend-item"><span class="legend-dot" style="background: ${realColor};"></span> Poder de compra real (investido)${isIdleMode ? ' — coincide c/ colchão' : ''}</span>
@@ -2151,7 +2594,6 @@
         <span class="legend-item"><span class="legend-dash"></span> Valor inicial (hoje)</span>
       `;
 
-      // Amostra até ~65 pontos mantendo início e fim exatos
       const step = Math.max(1, Math.ceil(nInput / 65));
       const sampled = rows.filter((r) => r.t === 0 || r.t === nInput || r.t % step === 0);
 
@@ -2184,7 +2626,6 @@
       const nomPts = sampled.map((r) => ({ x: sx(r.t), y: sy(r.nomFinal) }));
       const realPts = sampled.map((r) => ({ x: sx(r.t), y: sy(r.realFinal) }));
       const idlePts = sampled.map((r) => ({ x: sx(r.t), y: sy(r.idleReal) }));
-
       const realDash = isIdleMode ? 'stroke-dasharray="6,5"' : '';
 
       svg.innerHTML = `
@@ -2309,7 +2750,7 @@
 
     function renderInfTable() {
       if (!stateInf.valid) return;
-      const bodyRows = stateInf.rows.slice(1); // Omite período 0 da rolagem principal; mostra no rodapé o resumo final
+      const bodyRows = stateInf.rows.slice(1);
       const total = bodyRows.length;
       const expandBtn = document.getElementById('btnExpandInf');
 
@@ -2356,11 +2797,874 @@
       `;
     }
 
-    /* ==========================================================================
-       8. INICIALIZAÇÃO SEGURA
-       ========================================================================== */
+    const BENCHMARKS_ACUM = [
+      { key: 'colchao', label: 'Dinheiro Parado (0,00% a.a.)', shortLabel: 'Dinheiro Parado', rateY: 0.0, color: '#64748b', light: '#cbd5e1', dashed: true },
+      { key: 'poupanca', label: 'Poupança (~6,80% a.a.)', shortLabel: 'Poupança (~6,80% a.a.)', rateY: 0.068, color: '#ea580c', light: '#fdba74', dashed: false },
+      { key: 'cdb', label: 'CDB / Tesouro Selic (~10,69% a.a.)', shortLabel: 'CDB / Tesouro Selic (~10,69% a.a.)', rateY: 0.1069, color: '#15803d', light: '#86efac', dashed: false }
+    ];
+
+    function setAcumMode(mode) {
+      stateAcum.mode = mode;
+      document.getElementById('modeBtnAporte').classList.toggle('active', mode === 'aporte');
+      document.getElementById('modeBtnTempo').classList.toggle('active', mode === 'tempo');
+      document.getElementById('modeBtnMontante').classList.toggle('active', mode === 'montante');
+
+      document.getElementById('grpMetaAcum').style.display = mode === 'montante' ? 'none' : 'flex';
+      document.getElementById('grpPmtAcum').style.display = mode === 'aporte' ? 'none' : 'flex';
+      document.getElementById('grpTermAcum').style.display = mode === 'tempo' ? 'none' : 'flex';
+
+      const btnText = {
+        aporte: 'Calcular Aporte Mensal Necessário',
+        tempo: 'Calcular Prazo para Atingir a Meta',
+        montante: 'Calcular Montante Acumulado'
+      }[mode];
+      document.getElementById('btnCalcAcum').textContent = btnText;
+
+      setInlineAlert('alertAcum', '');
+      setInlineAlert('warnAcum', '');
+      invalidateAcum();
+    }
+
+    function applyReserveTarget(months) {
+      const despesa = getCentsInputNumber(document.getElementById('despesaMensalAcum'));
+      if (despesa <= 0) {
+        setInlineAlert('alertAcum', 'Informe primeiro sua despesa mensal essencial no campo ao lado para calcular a reserva.');
+        document.getElementById('despesaMensalAcum').focus();
+        return;
+      }
+      setInlineAlert('alertAcum', '');
+      if (stateAcum.mode === 'montante') {
+        setAcumMode('aporte');
+      }
+      const targetCents = String(Math.round(despesa * months * 100));
+      setCentsInputValue(document.getElementById('metaAcum'), targetCents, 15);
+      invalidateAcum();
+    }
+
+    function updateRateHintAcum() {
+      const inputEl = document.getElementById('rateAcum');
+      const typeEl = document.getElementById('rateTypeAcum');
+      const hintEl = document.getElementById('rateHintAcum');
+      const r = getCentsInputNumber(inputEl) / 100;
+
+      if (typeEl.value === 'month') {
+        const eqYear = (Math.pow(1 + r, 12) - 1) * 100;
+        hintEl.textContent = `Equivalente a ${fmtPct(eqYear)} a.a.`;
+      } else {
+        const eqMonth = (Math.pow(1 + r, 1 / 12) - 1) * 100;
+        hintEl.textContent = `Equivalente a ${fmtPct(eqMonth)} a.m.`;
+      }
+    }
+
+    function updateTermHintAcum() {
+      const n = parseInt(document.getElementById('nAcum').value, 10) || 0;
+      const unit = document.getElementById('nUnitAcum').value;
+      const hintEl = document.getElementById('termHintAcum');
+
+      if (unit === 'years') {
+        const months = n * 12;
+        hintEl.textContent = `Total: ${months} ${months === 1 ? 'mês' : 'meses'}`;
+      } else {
+        const years = n / 12;
+        if (n === 0) {
+          hintEl.textContent = 'Total: 0 anos';
+        } else {
+          hintEl.textContent = `Equivale a ${years.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${Math.abs(years - 1) < 0.05 ? 'ano' : 'anos'}`;
+        }
+      }
+    }
+
+    function selectPresetAcum(presetKey, rawCents, rateType, clickedBtn) {
+      stateAcum.activePreset = presetKey;
+      setActivePresetBtn('#presetGroupAcum', clickedBtn.id);
+
+      const rateInput = document.getElementById('rateAcum');
+      const rateSelect = document.getElementById('rateTypeAcum');
+
+      if (rawCents !== '') {
+        rateSelect.value = rateType;
+        setCentsInputValue(rateInput, rawCents, 6);
+        updateRateHintAcum();
+        invalidateAcum();
+      } else {
+        rateSelect.value = rateType;
+        setCentsInputValue(rateInput, '0', 6);
+        updateRateHintAcum();
+        invalidateAcum();
+        rateInput.focus();
+      }
+    }
+
+    function markCustomPresetAcum() {
+      stateAcum.activePreset = 'outro';
+      setActivePresetBtn('#presetGroupAcum', 'presetOutroAcum');
+    }
+
+    function invalidateAcum() {
+      if (stateAcum.valid) {
+        stateAcum.valid = false;
+        document.getElementById('resultsAcum').style.display = 'none';
+        document.getElementById('emptyAcum').style.display = 'block';
+      }
+      if (stateAcum.hasCalculated) {
+        document.getElementById('staleAcum').classList.add('show');
+      }
+    }
+
+    function annualToMonthly(rateY) {
+      if (rateY <= 0) return 0;
+      return Math.pow(1 + rateY, 1 / 12) - 1;
+    }
+
+    function futureValueSeries(pv, pmt, iM, n) {
+      if (n <= 0) return pv;
+      if (Math.abs(iM) < 1e-12) return pv + pmt * n;
+      const f = Math.pow(1 + iM, n);
+      return pv * f + pmt * ((f - 1) / iM);
+    }
+
+    function requiredPmtForTarget(meta, pv, iM, n) {
+      if (n <= 0) return 0;
+      if (Math.abs(iM) < 1e-12) {
+        return Math.max(0, (meta - pv) / n);
+      }
+      const f = Math.pow(1 + iM, n);
+      const fvInit = pv * f;
+      if (fvInit >= meta) return 0;
+      return ((meta - fvInit) * iM) / (f - 1);
+    }
+
+    function monthsToReachTarget(meta, pv, pmt, iM) {
+      if (pv >= meta) return { possible: true, capped: false, months: 0 };
+      if (Math.abs(iM) < 1e-12) {
+        if (pmt <= 0) return { possible: false, capped: false, months: Infinity };
+        const n = Math.ceil((meta - pv) / pmt - 1e-9);
+        return { possible: true, capped: n > 600, months: n };
+      }
+      const denom = pv * iM + pmt;
+      if (denom <= 0) return { possible: false, capped: false, months: Infinity };
+      const ratio = (meta * iM + pmt) / denom;
+      if (ratio <= 1) return { possible: true, capped: false, months: 0 };
+      const exact = Math.log(ratio) / Math.log(1 + iM);
+      const n = Math.ceil(exact - 1e-9);
+      return { possible: true, capped: n > 600, months: n };
+    }
+
+    function buildMonthlySchedule(pv, pmt, iM, nMonths, meta = 0) {
+      const rows = [];
+      let saldo = pv;
+      let doBolso = pv;
+      let jurosAcum = 0;
+      let hitMarked = false;
+
+      rows.push({
+        k: 0,
+        action: pv > 0 ? 'Valor inicial' : 'Início do plano',
+        aporte: pv,
+        doBolso: pv,
+        jurosMes: 0,
+        jurosAcum: 0,
+        saldo: pv,
+        isMetaHit: meta > 0 && pv >= meta - 0.005
+      });
+      if (rows[0].isMetaHit) hitMarked = true;
+
+      for (let k = 1; k <= nMonths; k++) {
+        const jurosMes = saldo * iM;
+        saldo = saldo + jurosMes + pmt;
+        doBolso += pmt;
+        jurosAcum += jurosMes;
+
+        let action = '';
+        if (pmt > 0 && iM > 0) action = 'Aporte + rendimento';
+        else if (pmt > 0 && iM === 0) action = 'Aporte (sem juros)';
+        else if (pmt === 0 && iM > 0) action = 'Somente rendimento';
+        else action = 'Sem movimentação';
+
+        let isMetaHit = false;
+        if (meta > 0 && !hitMarked && saldo >= meta - 0.01) {
+          isMetaHit = true;
+          hitMarked = true;
+          action += ' (Meta atingida)';
+        }
+
+        rows.push({
+          k,
+          action,
+          aporte: pmt,
+          doBolso,
+          jurosMes,
+          jurosAcum,
+          saldo,
+          isMetaHit
+        });
+      }
+
+      return rows;
+    }
+
+    function calculateAcum() {
+      try {
+        const mode = stateAcum.mode;
+        const meta = getCentsInputNumber(document.getElementById('metaAcum'));
+        const pv = getCentsInputNumber(document.getElementById('pvAcum'));
+        const pmtInput = getCentsInputNumber(document.getElementById('pmtAcum'));
+        const rateRaw = getCentsInputNumber(document.getElementById('rateAcum')) / 100;
+        const rateType = document.getElementById('rateTypeAcum').value;
+        const nInput = parseInt(document.getElementById('nAcum').value, 10) || 0;
+        const nUnit = document.getElementById('nUnitAcum').value;
+
+        document.getElementById('staleAcum').classList.remove('show');
+        setInlineAlert('alertAcum', '');
+        setInlineAlert('warnAcum', '');
+
+        const iM = rateType === 'month' ? rateRaw : annualToMonthly(rateRaw);
+        const iY = Math.pow(1 + iM, 12) - 1;
+        const nMonthsInput = nUnit === 'years' ? nInput * 12 : nInput;
+
+        if (mode === 'aporte') {
+          if (meta <= 0 || nMonthsInput <= 0) {
+            stateAcum.valid = false;
+            setInlineAlert('alertAcum', 'Informe uma Meta desejada maior que R$ 0,00 e um Prazo maior que 0.');
+            document.getElementById('emptyAcum').style.display = 'block';
+            document.getElementById('resultsAcum').style.display = 'none';
+            return;
+          }
+          if (nMonthsInput > 600) {
+            stateAcum.valid = false;
+            setInlineAlert('alertAcum', 'O prazo máximo suportado para simulação é de 600 meses (50 anos).');
+            document.getElementById('emptyAcum').style.display = 'block';
+            document.getElementById('resultsAcum').style.display = 'none';
+            return;
+          }
+        } else if (mode === 'tempo') {
+          if (meta <= 0) {
+            stateAcum.valid = false;
+            setInlineAlert('alertAcum', 'Informe uma Meta desejada maior que R$ 0,00.');
+            document.getElementById('emptyAcum').style.display = 'block';
+            document.getElementById('resultsAcum').style.display = 'none';
+            return;
+          }
+          if (pv < meta && pmtInput <= 0 && iM <= 0) {
+            stateAcum.valid = false;
+            setInlineAlert('alertAcum', 'Informe um Aporte mensal maior que R$ 0,00 ou uma taxa de rendimento positiva para atingir a meta.');
+            document.getElementById('emptyAcum').style.display = 'block';
+            document.getElementById('resultsAcum').style.display = 'none';
+            return;
+          }
+          if (pv < meta && pv <= 0 && pmtInput <= 0) {
+            stateAcum.valid = false;
+            setInlineAlert('alertAcum', 'Com Valor inicial de R$ 0,00, informe um Aporte mensal maior que R$ 0,00.');
+            document.getElementById('emptyAcum').style.display = 'block';
+            document.getElementById('resultsAcum').style.display = 'none';
+            return;
+          }
+        } else {
+          if (nMonthsInput <= 0 || (pv <= 0 && pmtInput <= 0)) {
+            stateAcum.valid = false;
+            setInlineAlert('alertAcum', 'Informe um Prazo maior que 0 e pelo menos um Valor inicial ou Aporte mensal maior que R$ 0,00.');
+            document.getElementById('emptyAcum').style.display = 'block';
+            document.getElementById('resultsAcum').style.display = 'none';
+            return;
+          }
+          if (nMonthsInput > 600) {
+            stateAcum.valid = false;
+            setInlineAlert('alertAcum', 'O prazo máximo suportado para simulação é de 600 meses (50 anos).');
+            document.getElementById('emptyAcum').style.display = 'block';
+            document.getElementById('resultsAcum').style.display = 'none';
+            return;
+          }
+        }
+
+        const iYPct = iY * 100;
+        let selectedKey = 'outro';
+        if (Math.abs(iYPct - 0) <= 0.02) selectedKey = 'colchao';
+        else if (Math.abs(iYPct - 6.80) <= 0.02) selectedKey = 'poupanca';
+        else if (Math.abs(iYPct - 10.69) <= 0.02) selectedKey = 'cdb';
+
+        const hasCustomCurve = selectedKey === 'outro';
+
+        const scenDefs = BENCHMARKS_ACUM.map((b) => ({
+          ...b,
+          rateM: annualToMonthly(b.rateY),
+          isSelected: b.key === selectedKey
+        }));
+        if (hasCustomCurve) {
+          scenDefs.push({
+            key: 'outro',
+            label: `Outra Aplicação (${fmtPct(iYPct)} a.a.)`,
+            shortLabel: `Outra Aplicação (${fmtPct(iYPct)} a.a.)`,
+            rateY: iY,
+            rateM: iM,
+            color: '#1e3a8a',
+            light: '#93c5fd',
+            dashed: false,
+            isSelected: true
+          });
+        }
+
+        // Ordena em ordem crescente de taxa de rendimento (escadinha verde crescente)
+        scenDefs.sort((a, b) => a.rateM - b.rateM);
+
+        let activePmt = pmtInput;
+        let activeMonths = nMonthsInput;
+        let activeFinal = 0;
+
+        if (mode === 'aporte') {
+          activePmt = requiredPmtForTarget(meta, pv, iM, nMonthsInput);
+          activeFinal = futureValueSeries(pv, activePmt, iM, nMonthsInput);
+          if (pv * Math.pow(1 + iM, nMonthsInput) >= meta) {
+            setInlineAlert('warnAcum', `Com o valor inicial de ${fmtBRL(pv)} nessa taxa, você já atinge ${fmtBRL(activeFinal)} em ${fmtDurationShort(nMonthsInput)} sem precisar de aportes mensais adicionais.`);
+          }
+        } else if (mode === 'tempo') {
+          const resTime = monthsToReachTarget(meta, pv, pmtInput, iM);
+          if (!resTime.possible) {
+            stateAcum.valid = false;
+            setInlineAlert('alertAcum', 'Não é possível atingir a meta com os dados informados.');
+            return;
+          }
+          if (resTime.capped) {
+            setInlineAlert('warnAcum', 'No cenário escolhido, o prazo excede 50 anos (600 meses). A visualização está limitada a 600 meses.');
+            activeMonths = 600;
+          } else {
+            activeMonths = resTime.months;
+          }
+          activeFinal = futureValueSeries(pv, pmtInput, iM, activeMonths);
+        } else {
+          activeFinal = futureValueSeries(pv, pmtInput, iM, nMonthsInput);
+        }
+
+        if (!isFinite(activeFinal)) {
+          stateAcum.valid = false;
+          setInlineAlert('alertAcum', 'Os valores combinados de taxa e prazo excedem o limite numérico de exibição. Reduza a taxa ou o prazo.');
+          return;
+        }
+
+        const scenarios = scenDefs.map((def) => {
+          if (mode === 'aporte') {
+            const reqPmt = requiredPmtForTarget(meta, pv, def.rateM, nMonthsInput);
+            const finalVal = futureValueSeries(pv, reqPmt, def.rateM, nMonthsInput);
+            const totalAportes = reqPmt * nMonthsInput;
+            const doBolso = pv + totalAportes;
+            const juros = Math.max(0, finalVal - doBolso);
+            return {
+              ...def,
+              possible: true,
+              capped: false,
+              months: nMonthsInput,
+              pv,
+              pmt: reqPmt,
+              totalAportes,
+              doBolso,
+              juros,
+              finalVal
+            };
+          } else if (mode === 'tempo') {
+            const tRes = monthsToReachTarget(meta, pv, pmtInput, def.rateM);
+            if (!tRes.possible) {
+              return {
+                ...def,
+                possible: false,
+                capped: false,
+                months: Infinity,
+                pv,
+                pmt: pmtInput,
+                totalAportes: 0,
+                doBolso: pv,
+                juros: 0,
+                finalVal: pv
+              };
+            }
+            const usedM = Math.min(tRes.months, 600);
+            const finalVal = futureValueSeries(pv, pmtInput, def.rateM, usedM);
+            const totalAportes = pmtInput * usedM;
+            const doBolso = pv + totalAportes;
+            const juros = Math.max(0, finalVal - doBolso);
+            return {
+              ...def,
+              possible: true,
+              capped: tRes.capped,
+              months: tRes.months,
+              usedMonths: usedM,
+              pv,
+              pmt: pmtInput,
+              totalAportes,
+              doBolso,
+              juros,
+              finalVal
+            };
+          } else {
+            const finalVal = futureValueSeries(pv, pmtInput, def.rateM, nMonthsInput);
+            const totalAportes = pmtInput * nMonthsInput;
+            const doBolso = pv + totalAportes;
+            const juros = Math.max(0, finalVal - doBolso);
+            return {
+              ...def,
+              possible: true,
+              capped: false,
+              months: nMonthsInput,
+              pv,
+              pmt: pmtInput,
+              totalAportes,
+              doBolso,
+              juros,
+              finalVal
+            };
+          }
+        });
+
+        let nPlot = activeMonths;
+        if (mode === 'tempo') {
+          const validFinite = scenarios.filter((s) => s.possible && !s.capped).map((s) => s.months);
+          const maxReasonable = validFinite.length > 0 ? Math.max(...validFinite) : activeMonths;
+          if (activeMonths === 0) {
+            nPlot = 1;
+          } else if (maxReasonable <= Math.ceil(activeMonths * 1.45) && maxReasonable <= 600) {
+            nPlot = maxReasonable;
+          } else {
+            nPlot = activeMonths;
+          }
+        }
+
+        const chartSeries = scenDefs.map((def) => {
+          const values = [];
+          for (let k = 0; k <= nPlot; k++) {
+            values.push(futureValueSeries(pv, activePmt, def.rateM, k));
+          }
+          return {
+            ...def,
+            values
+          };
+        });
+
+        const targetForTable = mode === 'montante' ? 0 : meta;
+        const rows = buildMonthlySchedule(pv, activePmt, iM, activeMonths, targetForTable);
+
+        stateAcum.valid = true;
+        stateAcum.hasCalculated = true;
+        stateAcum.meta = mode === 'montante' ? 0 : meta;
+        stateAcum.pv = pv;
+        stateAcum.pmt = activePmt;
+        stateAcum.iM = iM;
+        stateAcum.iY = iY;
+        stateAcum.nMonths = activeMonths;
+        stateAcum.nPlot = nPlot;
+        stateAcum.hasCustomCurve = hasCustomCurve;
+        stateAcum.selectedKey = selectedKey;
+        stateAcum.scenarios = scenarios;
+        stateAcum.chartSeries = chartSeries;
+        stateAcum.rows = rows;
+        stateAcum.expanded = activeMonths <= 12;
+
+        const totalAportes = activePmt * activeMonths;
+        const totalDoBolso = pv + totalAportes;
+        const totalJuros = Math.max(0, activeFinal - totalDoBolso);
+        const pctJuros = activeFinal > 0 ? (totalJuros / activeFinal) * 100 : 0;
+
+        const activeScenObj = scenarios.find((s) => s.isSelected) || scenarios[0];
+        document.getElementById('acumMainPill').textContent = activeScenObj.shortLabel;
+
+        if (mode === 'aporte') {
+          document.getElementById('acumMainTitle').textContent = `Plano para atingir ${fmtBRL(meta)} em ${fmtDurationShort(activeMonths)}`;
+          document.getElementById('acumCard1Label').textContent = 'Aporte mensal necessário';
+          document.getElementById('acumCard1Val').textContent = `${fmtBRL(activePmt)}/mês`;
+          document.getElementById('acumCard1Sub').textContent = `Durante ${fmtDurationFull(activeMonths)}`;
+          document.getElementById('acumCard2Label').textContent = 'Montante final previsto';
+          document.getElementById('acumCard2Val').textContent = fmtBRL(activeFinal);
+          document.getElementById('acumCard2Sub').textContent = 'Meta atingida no prazo escolhido';
+        } else if (mode === 'tempo') {
+          document.getElementById('acumMainTitle').textContent = `Prazo para atingir ${fmtBRL(meta)} guardando ${fmtBRL(activePmt)}/mês`;
+          document.getElementById('acumCard1Label').textContent = 'Tempo necessário';
+          document.getElementById('acumCard1Val').textContent = activeMonths === 0 ? 'Meta já atingida!' : fmtDurationShort(activeMonths);
+          document.getElementById('acumCard1Sub').textContent = activeMonths === 0 ? 'O valor inicial já alcança a meta' : `Total de ${activeMonths} ${activeMonths === 1 ? 'mês' : 'meses'}`;
+          document.getElementById('acumCard2Label').textContent = 'Montante ao atingir a meta';
+          document.getElementById('acumCard2Val').textContent = fmtBRL(activeFinal);
+          document.getElementById('acumCard2Sub').textContent = activeFinal > meta + 0.01 ? `Sobra de ${fmtBRL(activeFinal - meta)} acima da meta` : 'Meta alcançada com exatidão';
+        } else {
+          document.getElementById('acumMainTitle').textContent = `Projeção de acumulação em ${fmtDurationShort(activeMonths)}`;
+          document.getElementById('acumCard1Label').textContent = 'Montante final acumulado';
+          document.getElementById('acumCard1Val').textContent = fmtBRL(activeFinal);
+          document.getElementById('acumCard1Sub').textContent = `Ao final de ${fmtDurationFull(activeMonths)}`;
+          document.getElementById('acumCard2Label').textContent = 'Aporte mensal informado';
+          document.getElementById('acumCard2Val').textContent = `${fmtBRL(activePmt)}/mês`;
+          document.getElementById('acumCard2Sub').textContent = `${activeMonths} aportes mensais`;
+        }
+
+        document.getElementById('acumCardInitVal').textContent = fmtBRL(pv);
+        document.getElementById('acumCardPocketVal').textContent = fmtBRL(totalDoBolso);
+        document.getElementById('acumCardPocketSub').textContent = `Inicial (${fmtBRL(pv)}) + Aportes (${fmtBRL(totalAportes)})`;
+        document.getElementById('acumCardJurosVal').textContent = fmtBRL(totalJuros);
+        document.getElementById('acumCardJurosSub').textContent = totalJuros > 0.005
+          ? `${fmtPct(pctJuros, 1)} do montante final veio dos juros`
+          : 'Sem ganho de juros nesta taxa';
+        document.getElementById('acumCardRateVal').textContent = `${fmtPct(iY * 100)} a.a.`;
+        document.getElementById('acumCardRateSub').textContent = `Equivalente a ${fmtPct(iM * 100)} a.m.`;
+
+        document.getElementById('emptyAcum').style.display = 'none';
+        document.getElementById('resultsAcum').style.display = 'block';
+
+        renderAcumBars();
+        renderAcumChart();
+        updateAcumLookup();
+        renderAcumTable();
+      } catch (err) {
+        stateAcum.valid = false;
+        setInlineAlert('alertAcum', 'Ocorreu um erro inesperado ao calcular. Verifique os valores digitados e tente novamente.');
+      }
+    }
+
+    function renderAcumBars() {
+      const { mode, meta, nMonths, scenarios } = stateAcum;
+      const titleEl = document.getElementById('acumBarsTitle');
+      const noteEl = document.getElementById('barNoteAcum');
+      const legendEl = document.getElementById('legendBarsAcum');
+
+      const possibleScenarios = scenarios.filter((s) => s.possible);
+      const maxBarVal = Math.max(...possibleScenarios.map((s) => s.finalVal), 1);
+      const hasOppCost = mode === 'montante' && possibleScenarios.some((s) => (maxBarVal - s.finalVal) > 0.005);
+
+      if (legendEl) {
+        let legendHtml = `
+          <span class="legend-item"><span class="legend-dot" style="background: #ea580c;"></span> Valor inicial</span>
+          <span class="legend-item"><span class="legend-dot" style="background: #1e3a8a;"></span> Aportes mensais</span>
+          <span class="legend-item"><span class="legend-dot" style="background: #16a34a;"></span> Juros compostos</span>
+        `;
+        if (hasOppCost) {
+          legendHtml += `<span class="legend-item"><span class="legend-opp-swatch"></span> Custo de oportunidade (deixou de render)</span>`;
+        }
+        legendEl.innerHTML = legendHtml;
+      }
+
+      if (mode === 'aporte') {
+        titleEl.textContent = `Comparação para atingir ${fmtBRL(meta)} em ${fmtDurationShort(nMonths)}`;
+        noteEl.textContent = 'Observe como, mantendo o mesmo valor inicial (laranja) e o mesmo prazo, aplicações com maior rendimento aumentam a fatia de juros (verde) e reduzem o esforço mensal tirado do próprio bolso (azul marinho).';
+      } else if (mode === 'tempo') {
+        titleEl.textContent = `Comparação para atingir ${fmtBRL(meta)} com aporte de ${fmtBRL(stateAcum.pmt)}/mês`;
+        noteEl.textContent = 'Com o mesmo aporte mensal, quanto maior o rendimento líquido, menor é o tempo necessário e menor o total desembolsado do próprio bolso para alcançar o objetivo.';
+      } else {
+        titleEl.textContent = `Comparação do patrimônio acumulado em ${fmtDurationShort(nMonths)}`;
+        noteEl.textContent = 'Mantendo o mesmo valor inicial (laranja) e os mesmos aportes mensais (azul marinho), a diferença entre as barras vem integralmente dos juros compostos (verde). A parte cinza hachurada com borda tracejada representa o custo de oportunidade — ou seja, quanto deixou de render em relação à aplicação de maior rendimento simulada.';
+      }
+
+      document.getElementById('barsAcum').innerHTML = scenarios.map((s) => {
+        const selBadge = s.isSelected ? `<span class="pill pill-navy">Selecionada</span>` : '';
+        const oppCost = mode === 'montante' && s.possible ? Math.max(0, maxBarVal - s.finalVal) : 0;
+        const isBestMontante = hasOppCost && s.possible && oppCost <= 0.005;
+        const bestBadge = isBestMontante ? `<span class="pill pill-green">Maior rendimento</span>` : '';
+
+        if (!s.possible) {
+          return `
+            <div class="stacked-item">
+              <div class="stacked-meta">
+                <span class="stacked-name">${s.label} ${selBadge}</span>
+                <span class="stacked-desc text-danger">Sem aportes e sem rendimento, não atinge a meta.</span>
+              </div>
+              <div class="stacked-track">
+                <div class="stacked-seg seg-gray" style="width: 100%;">Não atinge a meta</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const denom = mode === 'montante' ? maxBarVal : Math.max(s.finalVal, 1);
+        const pctInit = denom > 0 ? (s.pv / denom) * 100 : 0;
+        const pctAportes = denom > 0 ? (s.totalAportes / denom) * 100 : 0;
+        const pctJuros = denom > 0 ? (s.juros / denom) * 100 : 0;
+        const pctOpp = denom > 0 ? (oppCost / denom) * 100 : 0;
+
+        const timeTag = mode === 'tempo'
+          ? `<span>Prazo: <strong>${s.capped ? '> 50 anos' : fmtDurationShort(s.months)}</strong></span><span>·</span>`
+          : '';
+
+        const totalTag = mode === 'montante'
+          ? `<span>·</span><span>Total: <strong>${fmtBRL(s.finalVal)}</strong></span>`
+          : '';
+
+        const oppTag = (mode === 'montante' && oppCost > 0.005)
+          ? `<span>·</span><span style="color: #475569;">Deixou de render: <strong>${fmtBRL(oppCost)}</strong></span>`
+          : '';
+
+        const segInitHtml = s.pv > 0.005
+          ? `<div class="stacked-seg seg-orange" style="width: ${pctInit.toFixed(2)}%;" title="Valor inicial: ${fmtBRL(s.pv)}">${pctInit >= 14 ? fmtBRL(s.pv) : ''}</div>`
+          : '';
+        const segAportesHtml = s.totalAportes > 0.005
+          ? `<div class="stacked-seg seg-navy" style="width: ${pctAportes.toFixed(2)}%;" title="Aportes mensais: ${fmtBRL(s.totalAportes)}">${pctAportes >= 15 ? fmtBRL(s.totalAportes) : ''}</div>`
+          : '';
+        const segJurosHtml = s.juros > 0.005
+          ? `<div class="stacked-seg seg-green" style="width: ${pctJuros.toFixed(2)}%;" title="Juros compostos: ${fmtBRL(s.juros)}">${pctJuros >= 13 ? fmtBRL(s.juros) : ''}</div>`
+          : '';
+        const segOppHtml = (mode === 'montante' && oppCost > 0.005)
+          ? `<div class="stacked-seg seg-opportunity" style="width: ${pctOpp.toFixed(2)}%;" title="Custo de oportunidade (deixou de render): ${fmtBRL(oppCost)}">${pctOpp >= 15 ? '−' + fmtBRL(oppCost) : ''}</div>`
+          : '';
+
+        const trackCls = mode === 'montante' ? 'stacked-track track-montante' : 'stacked-track';
+
+        return `
+          <div class="stacked-item">
+            <div class="stacked-meta">
+              <span class="stacked-name">${s.label} ${selBadge} ${bestBadge}</span>
+              <span class="stacked-desc">
+                ${timeTag}
+                <span class="text-orange">Inicial: <strong>${fmtBRL(s.pv)}</strong></span>
+                <span>·</span>
+                <span class="text-navy">Aporte: <strong>${fmtBRL(s.pmt)}/mês</strong> (Total: <strong>${fmtBRL(s.totalAportes)}</strong>)</span>
+                <span>·</span>
+                <span>Do bolso: <strong>${fmtBRL(s.doBolso)}</strong></span>
+                <span>·</span>
+                <span class="text-green">Juros: <strong>${fmtBRL(s.juros)}</strong></span>
+                ${totalTag}
+                ${oppTag}
+              </span>
+            </div>
+            <div class="${trackCls}">
+              ${segInitHtml}
+              ${segAportesHtml}
+              ${segJurosHtml}
+              ${segOppHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAcumChart() {
+      const svg = document.getElementById('svgAcum');
+      if (!stateAcum.valid || !svg) return;
+
+      const { pv, pmt, meta, nPlot, chartSeries } = stateAcum;
+      const W = getChartWidth('stageAcum');
+      const H = 335;
+      const padL = 104, padR = 28, padT = 24, padB = 54;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      let legendHtml = chartSeries.map((s) => {
+        const swatch = s.dashed
+          ? `<span class="legend-dash" style="border-top-color: ${s.color};"></span>`
+          : `<span class="legend-line" style="border-top-color: ${s.color};"></span>`;
+        const suffix = s.isSelected ? ' <strong>(selecionada)</strong>' : '';
+        const nameText = s.key === 'colchao' ? 'Dinheiro Parado (Do próprio bolso · 0,00% a.a.)' : s.shortLabel;
+        return `<span class="legend-item">${swatch} ${nameText}${suffix}</span>`;
+      }).join('');
+
+      if (meta > 0) {
+        legendHtml += `<span class="legend-item"><span class="legend-dash" style="border-top-color: #94a3b8; border-top-style: dotted;"></span> Meta (${fmtBRL(meta)})</span>`;
+      }
+      document.getElementById('legendAcum').innerHTML = legendHtml;
+
+      document.getElementById('chartNoteAcum').textContent =
+        `Todas as curvas consideram o mesmo valor inicial (${fmtBRL(pv)}) e o mesmo aporte mensal (${fmtBRL(pmt)}/mês) do cenário selecionado, evidenciando o efeito dos juros compostos ao longo dos meses.`;
+
+      const maxX = Math.max(nPlot, 1);
+      const step = Math.max(1, Math.ceil(nPlot / 70));
+      const sampleMonths = [];
+      for (let k = 0; k <= nPlot; k++) {
+        if (k === 0 || k === nPlot || k % step === 0) sampleMonths.push(k);
+      }
+
+      const allVals = [meta];
+      chartSeries.forEach((s) => {
+        sampleMonths.forEach((k) => allVals.push(s.values[k] || 0));
+      });
+      const maxY = Math.max(...allVals, 1) * 1.1;
+
+      const sx = (k) => padL + (k / maxX) * plotW;
+      const sy = (v) => padT + plotH - (v / maxY) * plotH;
+
+      let grid = '';
+      for (let idx = 0; idx <= 4; idx++) {
+        const val = (maxY / 4) * idx;
+        const y = sy(val);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3" />`;
+        grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${fmtBRL(val)}</text>`;
+      }
+
+      const xTicks = computeDenseXTickNumbers(0, nPlot, sx);
+      let xAxis = '';
+      xTicks.forEach((t) => {
+        xAxis += `<line x1="${sx(t)}" y1="${padT + plotH}" x2="${sx(t)}" y2="${padT + plotH + 4}" stroke="#94a3b8" stroke-width="1" />`;
+        xAxis += `<text x="${sx(t)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" fill="#64748b">${t}</text>`;
+      });
+      xAxis += `<text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Meses</text>`;
+
+      let metaLine = '';
+      if (meta > 0 && meta <= maxY) {
+        const my = sy(meta);
+        metaLine = `
+          <line x1="${padL}" y1="${my}" x2="${W - padR}" y2="${my}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,4" />
+          <text x="${W - padR - 4}" y="${my - 5}" text-anchor="end" font-size="10.5" font-weight="700" fill="#64748b">Meta: ${fmtBRL(meta)}</text>
+        `;
+      }
+
+      const pathsHtml = chartSeries.map((s) => {
+        const pts = sampleMonths.map((k) => ({ x: sx(k), y: sy(s.values[k] || 0) }));
+        const strokeW = s.isSelected ? '2.1' : '1.65';
+        const dashAttr = s.dashed ? 'stroke-dasharray="5,4"' : '';
+        return `<path d="${buildSmoothPath(pts)}" fill="none" stroke="${s.color}" stroke-width="${strokeW}" ${dashAttr} stroke-linecap="round" />`;
+      }).join('');
+
+      const dotsHtml = chartSeries.map((s) =>
+        `<circle id="cDotAcum_${s.key}" cx="0" cy="0" r="${s.isSelected ? '4.5' : '3.8'}" fill="${s.color}" stroke="#ffffff" stroke-width="1.6" />`
+      ).join('');
+
+      svg.innerHTML = `
+        ${grid}
+        ${metaLine}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1.4" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1.4" />
+        ${pathsHtml}
+        ${xAxis}
+        <g id="crosshairAcum" style="display:none;">
+          <line id="cLineAcum" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,3" />
+          ${dotsHtml}
+        </g>
+        <rect id="hitAcum" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />
+      `;
+
+      const hit = document.getElementById('hitAcum');
+      const ch = document.getElementById('crosshairAcum');
+      const cLine = document.getElementById('cLineAcum');
+      const tip = document.getElementById('tooltipAcum');
+      const stage = document.getElementById('stageAcum');
+
+      const handleMove = (clientX, clientY) => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((clientX - rect.left) / rect.width) * W;
+        const ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+        const k = Math.round(ratio * nPlot);
+        const cx = sx(k);
+
+        ch.style.display = 'block';
+        cLine.setAttribute('x1', cx);
+        cLine.setAttribute('x2', cx);
+
+        const pocketVal = chartSeries[0].values[k] || 0;
+        let tipLines = `<div style="font-weight:700; margin-bottom:3px; color:#cbd5e1;">Mês ${k}${k === 0 ? ' (Hoje)' : ''}</div>`;
+
+        chartSeries.forEach((s) => {
+          const val = s.values[k] || 0;
+          const dot = document.getElementById(`cDotAcum_${s.key}`);
+          if (dot) {
+            dot.setAttribute('cx', cx);
+            dot.setAttribute('cy', sy(val));
+          }
+          const lbl = s.key === 'colchao' ? 'Dinheiro Parado (Do bolso)' : s.shortLabel;
+          const gain = Math.max(0, val - pocketVal);
+          const gainTxt = s.key === 'colchao' ? '' : ` <span style="color:#94a3b8;">(+${fmtBRL(gain)} juros)</span>`;
+          tipLines += `<div><span style="color:${s.light};">${lbl}:</span> <strong>${fmtBRL(val)}</strong>${gainTxt}</div>`;
+        });
+
+        tip.innerHTML = tipLines;
+        tip.classList.add('visible');
+
+        const sRect = stage.getBoundingClientRect();
+        let left = clientX - sRect.left + 14;
+        let top = clientY - sRect.top - 22;
+        if (left + tip.offsetWidth > sRect.width - 8) left = clientX - sRect.left - tip.offsetWidth - 14;
+        if (top < 6) top = 6;
+        tip.style.left = `${left}px`;
+        tip.style.top = `${top}px`;
+      };
+
+      hit.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+      hit.addEventListener('touchstart', (e) => {
+        if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      hit.addEventListener('touchmove', (e) => {
+        if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      hit.addEventListener('mouseleave', () => {
+        ch.style.display = 'none';
+        tip.classList.remove('visible');
+      });
+      hit.addEventListener('touchend', () => {
+        ch.style.display = 'none';
+        tip.classList.remove('visible');
+      });
+    }
+
+    function updateAcumLookup() {
+      const out = document.getElementById('lookupOutAcum');
+      if (!stateAcum.valid) return;
+
+      const raw = document.getElementById('lookupAcum').value.trim();
+      if (!raw) {
+        out.innerHTML = 'Digite o número de um mês para comparar o valor investido do próprio bolso e o montante acumulado em cada aplicação.';
+        return;
+      }
+
+      const k = parseInt(raw, 10);
+      if (isNaN(k) || k < 0 || k > stateAcum.nPlot) {
+        out.innerHTML = `<span style="color: var(--danger); font-weight: 600;">Digite um número entre 0 e ${stateAcum.nPlot}.</span>`;
+        return;
+      }
+
+      const parts = [`<span><strong>Mês ${k}</strong></span>`];
+      stateAcum.chartSeries.forEach((s) => {
+        const lbl = s.key === 'colchao' ? 'Do bolso' : s.shortLabel.split(' (')[0];
+        parts.push(`<span>·</span><span style="color:${s.color};">${lbl}: <strong>${fmtBRL(s.values[k] || 0)}</strong></span>`);
+      });
+      out.innerHTML = parts.join(' ');
+    }
+
+    function toggleExpandAcum() {
+      stateAcum.expanded = !stateAcum.expanded;
+      renderAcumTable();
+    }
+
+    function renderAcumTable() {
+      if (!stateAcum.valid) return;
+      const rows = stateAcum.rows;
+      const total = rows.length;
+      const expandBtn = document.getElementById('btnExpandAcum');
+
+      if (total > 13) {
+        expandBtn.style.display = 'inline-block';
+        expandBtn.textContent = stateAcum.expanded ? 'Recolher tabela' : 'Expandir todos os meses';
+      } else {
+        expandBtn.style.display = 'none';
+      }
+
+      let displayRows = rows;
+      if (total > 13 && !stateAcum.expanded) {
+        displayRows = [...rows.slice(0, 7), null, ...rows.slice(total - 6)];
+      }
+
+      document.getElementById('tbodyAcum').innerHTML = displayRows.map((r) => {
+        if (!r) {
+          return `<tr class="ellipsis-row"><td colspan="7">… ${total - 13} meses intermediários ocultos …</td></tr>`;
+        }
+        const rowCls = r.isMetaHit ? 'class="meta-hit-row"' : '';
+        return `
+          <tr ${rowCls}>
+            <td>${r.k}</td>
+            <td class="col-action" title="${r.action}">${r.action}</td>
+            <td>${r.k === 0 ? fmtDec(r.aporte) : fmtDec(r.aporte)}</td>
+            <td>${fmtDec(r.doBolso)}</td>
+            <td class="${r.jurosMes > 0.005 ? 'text-green' : ''}">${fmtDec(r.jurosMes)}</td>
+            <td class="${r.jurosAcum > 0.005 ? 'text-green' : ''}">${fmtDec(r.jurosAcum)}</td>
+            <td><strong>${fmtDec(r.saldo)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      const last = rows[rows.length - 1];
+      document.getElementById('tfootAcum').innerHTML = `
+        <tr>
+          <td>Final</td>
+          <td class="col-action">Resumo (${stateAcum.nMonths} ${stateAcum.nMonths === 1 ? 'mês' : 'meses'})</td>
+          <td>${fmtDec(last.doBolso)}</td>
+          <td>${fmtDec(last.doBolso)}</td>
+          <td>—</td>
+          <td class="text-green">${fmtDec(last.jurosAcum)}</td>
+          <td>${fmtDec(last.saldo)}</td>
+        </tr>
+      `;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      // Máscaras sempre a partir dos centésimos (ex.: digitar 5 -> 0,05)
       bindCentsMask(document.getElementById('pvInf'), 15, invalidateInf);
       bindCentsMask(document.getElementById('rateNomInf'), 6, () => {
         markCustomPresetInf();
@@ -2381,10 +3685,30 @@
       updateRateHintInf('Ipca');
       updateTermHintInf();
 
-      // Lê a aba solicitada pela URL (#inflacao, #acumulacao ou #renda-passiva)
+      bindCentsMask(document.getElementById('despesaMensalAcum'), 15, null);
+      bindCentsMask(document.getElementById('metaAcum'), 15, invalidateAcum);
+      bindCentsMask(document.getElementById('pvAcum'), 15, invalidateAcum);
+      bindCentsMask(document.getElementById('pmtAcum'), 15, invalidateAcum);
+      bindCentsMask(document.getElementById('rateAcum'), 6, () => {
+        markCustomPresetAcum();
+        updateRateHintAcum();
+        invalidateAcum();
+      });
+      bindIntMask(document.getElementById('nAcum'), () => {
+        updateTermHintAcum();
+        invalidateAcum();
+      });
+      bindIntMask(document.getElementById('lookupAcum'), updateAcumLookup);
+
+      updateRateHintAcum();
+      updateTermHintAcum();
+      setAcumMode('aporte');
+
       const initialHash = window.location.hash.replace('#', '');
       if (initialHash === 'acumulacao' || initialHash === 'renda-passiva' || initialHash === 'inflacao') {
         switchInvestTab(initialHash);
+      } else {
+        switchInvestTab('acumulacao');
       }
 
       window.addEventListener('hashchange', () => {
@@ -2394,12 +3718,12 @@
         }
       });
 
-      // Redesenha o gráfico SVG ao redimensionar a tela
       let resizeTimer = null;
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
           if (stateInf.valid) renderInfChart();
+          if (stateAcum.valid) renderAcumChart();
         }, 120);
       });
     });
