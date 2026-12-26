@@ -507,6 +507,78 @@
     .example-btn.active small {
       color: #1e40af;
     }
+    .preset-bar {
+      margin-bottom: 0.95rem;
+      padding: 0.72rem 0.88rem;
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .preset-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .preset-group {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .preset-btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0.56rem 0.5rem;
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.28;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .preset-btn small {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--text-subtle);
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    .preset-btn:hover {
+      background-color: #f0f7ff;
+      border-color: #3b82f6;
+      color: var(--navy);
+    }
+
+    .preset-btn.active {
+      background-color: #dbeafe;
+      border-color: #2563eb;
+      color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+
+    .preset-btn.active:hover {
+      background-color: #bfdbfe;
+      border-color: #1d4ed8;
+    }
+
+    .preset-btn.active small {
+      color: #1e40af;
+    }
+
 
     .btn-primary {
       background-color: var(--navy);
@@ -1295,6 +1367,7 @@
     @media (max-width: 1080px) {
       .module-nav-grid,
       .example-group,
+      .preset-group,
       .form-grid-4,
       .form-grid-auto,
       .rect-grid-4 {
@@ -1322,10 +1395,12 @@
         grid-template-columns: 1fr;
       }
       .module-nav-grid,
-      .example-group {
+      .example-group,
+      .preset-group {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .example-btn,
+      .preset-btn,
       .module-btn,
       .mode-btn {
         text-align: center;
@@ -1345,7 +1420,8 @@
 
     @media (max-width: 460px) {
       .module-nav-grid,
-      .example-group {
+      .example-group,
+      .preset-group {
         grid-template-columns: 1fr;
       }
       .kv-row {
@@ -1441,7 +1517,7 @@
               <label for="rateNomPerp">Rendimento nominal líquido</label>
               <div class="rate-row">
                 <input type="text" id="rateNomPerp" class="std-input" inputmode="numeric" value="0,00" autocomplete="off">
-                <select id="rateNomTypePerp" class="std-select" onchange="clearActiveExample('perp'); updateRateHint('NomPerp'); invalidatePerp();">
+                <select id="rateNomTypePerp" class="std-select" onchange="clearActiveExample('perp'); markCustomPreset('perp'); updateRateHint('NomPerp'); invalidatePerp();">
                   <option value="month">% ao mês (a.m.)</option>
                   <option value="year" selected>% ao ano (a.a.)</option>
                 </select>
@@ -1492,6 +1568,28 @@
               <button type="button" class="example-btn" id="exPerp3" aria-pressed="false" onclick="toggleExamplePerp(3)">
                 Dinheiro Parado + IPCA 6%
                 <small>0,00% a.a. · IPCA 6,00% · 20 anos</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">Opções rápidas para o rendimento nominal líquido (referências aproximadas — você pode editar livremente):</span>
+            <div class="preset-group" id="presetGroupPerp" role="group" aria-label="Opções predefinidas de rendimento para perpetuidade real">
+              <button type="button" class="preset-btn" id="presetColchaoPerp" aria-pressed="false" onclick="selectPreset('perp', 'colchao', '0', 'year', this)">
+                Dinheiro Parado (Debaixo do Colchão)
+                <small>0,00% a.a. · sem rendimento</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetPoupancaPerp" aria-pressed="false" onclick="selectPreset('perp', 'poupanca', '680', 'year', this)">
+                Poupança
+                <small>~6,80% a.a. (~0,55% a.m.)</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetCdbPerp" aria-pressed="false" onclick="selectPreset('perp', 'cdb', '1069', 'year', this)">
+                CDB / Tesouro Selic
+                <small>~10,69% a.a. (~0,85% a.m.)</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetOutroPerp" aria-pressed="false" onclick="selectPreset('perp', 'outro', '', 'year', this)">
+                Outra aplicação
+                <small>Digitar taxa livremente</small>
               </button>
             </div>
           </div>
@@ -1664,7 +1762,7 @@
               <label for="rateNomDur">Rendimento nominal líquido</label>
               <div class="rate-row">
                 <input type="text" id="rateNomDur" class="std-input" inputmode="numeric" value="0,00" autocomplete="off">
-                <select id="rateNomTypeDur" class="std-select" onchange="clearActiveExample('dur'); updateRateHint('NomDur'); invalidateDur();">
+                <select id="rateNomTypeDur" class="std-select" onchange="clearActiveExample('dur'); markCustomPreset('dur'); updateRateHint('NomDur'); invalidateDur();">
                   <option value="month">% ao mês (a.m.)</option>
                   <option value="year" selected>% ao ano (a.a.)</option>
                 </select>
@@ -1703,6 +1801,28 @@
               <button type="button" class="example-btn" id="exDur3" aria-pressed="false" onclick="toggleExampleDur(3)">
                 Colchão · R$ 300 mil
                 <small>Saque R$ 3.000/mês · 0,00% · IPCA 4,50%</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">Opções rápidas para o rendimento nominal líquido (referências aproximadas — você pode editar livremente):</span>
+            <div class="preset-group" id="presetGroupDur" role="group" aria-label="Opções predefinidas de rendimento para duração do patrimônio">
+              <button type="button" class="preset-btn" id="presetColchaoDur" aria-pressed="false" onclick="selectPreset('dur', 'colchao', '0', 'year', this)">
+                Dinheiro Parado (Debaixo do Colchão)
+                <small>0,00% a.a. · sem rendimento</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetPoupancaDur" aria-pressed="false" onclick="selectPreset('dur', 'poupanca', '680', 'year', this)">
+                Poupança
+                <small>~6,80% a.a. (~0,55% a.m.)</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetCdbDur" aria-pressed="false" onclick="selectPreset('dur', 'cdb', '1069', 'year', this)">
+                CDB / Tesouro Selic
+                <small>~10,69% a.a. (~0,85% a.m.)</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetOutroDur" aria-pressed="false" onclick="selectPreset('dur', 'outro', '', 'year', this)">
+                Outra aplicação
+                <small>Digitar taxa livremente</small>
               </button>
             </div>
           </div>
@@ -1866,7 +1986,7 @@
               <label for="rateVir">Rendimento líquido da aplicação</label>
               <div class="rate-row">
                 <input type="text" id="rateVir" class="std-input" inputmode="numeric" value="0,00" autocomplete="off">
-                <select id="rateTypeVir" class="std-select" onchange="clearActiveExample('vir'); updateRateHint('Vir'); invalidateVir();">
+                <select id="rateTypeVir" class="std-select" onchange="clearActiveExample('vir'); markCustomPreset('vir'); updateRateHint('Vir'); invalidateVir();">
                   <option value="month">% ao mês (a.m.)</option>
                   <option value="year" selected>% ao ano (a.a.)</option>
                 </select>
@@ -1893,6 +2013,28 @@
               <button type="button" class="example-btn" id="exVir3" aria-pressed="false" onclick="toggleExampleVir(3)">
                 Poupança · R$ 1.000/mês
                 <small>Do zero · 6,80% a.a.</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">Opções rápidas para o rendimento líquido da aplicação (referências aproximadas — você pode editar livremente):</span>
+            <div class="preset-group" id="presetGroupVir" role="group" aria-label="Opções predefinidas de rendimento para ponto da virada">
+              <button type="button" class="preset-btn" id="presetColchaoVir" aria-pressed="false" onclick="selectPreset('vir', 'colchao', '0', 'year', this)">
+                Dinheiro Parado (Debaixo do Colchão)
+                <small>0,00% a.a. · sem rendimento</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetPoupancaVir" aria-pressed="false" onclick="selectPreset('vir', 'poupanca', '680', 'year', this)">
+                Poupança
+                <small>~6,80% a.a. (~0,55% a.m.)</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetCdbVir" aria-pressed="false" onclick="selectPreset('vir', 'cdb', '1069', 'year', this)">
+                CDB / Tesouro Selic
+                <small>~10,69% a.a. (~0,85% a.m.)</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetOutroVir" aria-pressed="false" onclick="selectPreset('vir', 'outro', '', 'year', this)">
+                Outra aplicação
+                <small>Digitar taxa livremente</small>
               </button>
             </div>
           </div>
@@ -2133,7 +2275,7 @@
               <label for="rateInvQuit">Rendimento líquido da aplicação</label>
               <div class="rate-row">
                 <input type="text" id="rateInvQuit" class="std-input" inputmode="numeric" value="0,00" autocomplete="off">
-                <select id="rateInvTypeQuit" class="std-select" onchange="clearActiveExample('quit'); updateRateHint('InvQuit'); invalidateQuit();">
+                <select id="rateInvTypeQuit" class="std-select" onchange="clearActiveExample('quit'); markCustomPreset('quit'); updateRateHint('InvQuit'); invalidateQuit();">
                   <option value="month">% ao mês (a.m.)</option>
                   <option value="year" selected>% ao ano (a.a.)</option>
                 </select>
@@ -2172,6 +2314,28 @@
               <button type="button" class="example-btn" id="exQuit3" aria-pressed="false" onclick="toggleExampleQuit(3)">
                 Crédito Subsidiado 8% vs CDB
                 <small>Quitação total · R$ 50 mil · 60 meses</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">Opções rápidas para o rendimento líquido da aplicação (referências aproximadas — você pode editar livremente):</span>
+            <div class="preset-group" id="presetGroupQuit" role="group" aria-label="Opções predefinidas de rendimento da aplicação para investir vs quitar dívida">
+              <button type="button" class="preset-btn" id="presetColchaoQuit" aria-pressed="false" onclick="selectPreset('quit', 'colchao', '0', 'year', this)">
+                Dinheiro Parado (Debaixo do Colchão)
+                <small>0,00% a.a. · sem rendimento</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetPoupancaQuit" aria-pressed="false" onclick="selectPreset('quit', 'poupanca', '680', 'year', this)">
+                Poupança
+                <small>~6,80% a.a. (~0,55% a.m.)</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetCdbQuit" aria-pressed="false" onclick="selectPreset('quit', 'cdb', '1069', 'year', this)">
+                CDB / Tesouro Selic
+                <small>~10,69% a.a. (~0,85% a.m.)</small>
+              </button>
+              <button type="button" class="preset-btn" id="presetOutroQuit" aria-pressed="false" onclick="selectPreset('quit', 'outro', '', 'year', this)">
+                Outra aplicação
+                <small>Digitar taxa livremente</small>
               </button>
             </div>
           </div>
@@ -2718,6 +2882,112 @@
       if (mod === 'vir') { stateVir.activeExample = null; setActiveExampleBtn('exGroupVir', ''); }
       if (mod === 'quit') { stateQuit.activeExample = null; setActiveExampleBtn('exGroupQuit', ''); }
     }
+    const PRESET_CONFIG = {
+      perp: {
+        group: '#presetGroupPerp',
+        suffix: 'Perp',
+        inputId: 'rateNomPerp',
+        selectId: 'rateNomTypePerp',
+        hintKey: 'NomPerp',
+        getState: () => statePerp,
+        invalidate: () => invalidatePerp()
+      },
+      dur: {
+        group: '#presetGroupDur',
+        suffix: 'Dur',
+        inputId: 'rateNomDur',
+        selectId: 'rateNomTypeDur',
+        hintKey: 'NomDur',
+        getState: () => stateDur,
+        invalidate: () => invalidateDur()
+      },
+      vir: {
+        group: '#presetGroupVir',
+        suffix: 'Vir',
+        inputId: 'rateVir',
+        selectId: 'rateTypeVir',
+        hintKey: 'Vir',
+        getState: () => stateVir,
+        invalidate: () => invalidateVir()
+      },
+      quit: {
+        group: '#presetGroupQuit',
+        suffix: 'Quit',
+        inputId: 'rateInvQuit',
+        selectId: 'rateInvTypeQuit',
+        hintKey: 'InvQuit',
+        getState: () => stateQuit,
+        invalidate: () => invalidateQuit()
+      }
+    };
+
+    function setActivePresetBtn(groupSelector, activeId) {
+      document.querySelectorAll(`${groupSelector} .preset-btn`).forEach((btn) => {
+        const active = btn.id === activeId;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function clearActivePreset(mod) {
+      const cfg = PRESET_CONFIG[mod];
+      if (!cfg) return;
+      cfg.getState().activePreset = null;
+      setActivePresetBtn(cfg.group, '');
+    }
+
+    function markCustomPreset(mod) {
+      const cfg = PRESET_CONFIG[mod];
+      if (!cfg) return;
+      cfg.getState().activePreset = 'outro';
+      setActivePresetBtn(cfg.group, `presetOutro${cfg.suffix}`);
+    }
+
+    function syncPresetFromRate(mod, rawCents, rateType) {
+      const cfg = PRESET_CONFIG[mod];
+      if (!cfg) return;
+      let key = 'outro';
+      let idPrefix = 'presetOutro';
+      if (rateType === 'year') {
+        if (String(rawCents) === '0') {
+          key = 'colchao';
+          idPrefix = 'presetColchao';
+        } else if (String(rawCents) === '680') {
+          key = 'poupanca';
+          idPrefix = 'presetPoupanca';
+        } else if (String(rawCents) === '1069') {
+          key = 'cdb';
+          idPrefix = 'presetCdb';
+        }
+      }
+      cfg.getState().activePreset = key;
+      setActivePresetBtn(cfg.group, `${idPrefix}${cfg.suffix}`);
+    }
+
+    function selectPreset(mod, presetKey, rawCents, rateType, clickedBtn) {
+      const cfg = PRESET_CONFIG[mod];
+      if (!cfg) return;
+      clearActiveExample(mod);
+      cfg.getState().activePreset = presetKey;
+      setActivePresetBtn(cfg.group, clickedBtn.id);
+
+      const rateInput = document.getElementById(cfg.inputId);
+      const rateSelect = document.getElementById(cfg.selectId);
+
+      if (rawCents !== '') {
+        rateSelect.value = rateType;
+        setCentsInputValue(rateInput, rawCents, 6);
+        updateRateHint(cfg.hintKey);
+        cfg.invalidate();
+      } else {
+        rateSelect.value = rateType;
+        setCentsInputValue(rateInput, '0', 6);
+        updateRateHint(cfg.hintKey);
+        cfg.invalidate();
+        rateInput.focus();
+      }
+    }
+
 
     /* ============================================================
        MÓDULO 1: PERPETUIDADE REAL
@@ -2725,6 +2995,7 @@
     const statePerp = {
       mode: 'renda',
       activeExample: null,
+      activePreset: null,
       valid: false,
       hasCalculated: false,
       gran: 'anual',
@@ -2765,6 +3036,7 @@
       if (statePerp.activeExample === idx) {
         statePerp.activeExample = null;
         setActiveExampleBtn('exGroupPerp', '');
+        clearActivePreset('perp');
         setCentsInputValue(document.getElementById('pvPerp'), '0', 15);
         setCentsInputValue(document.getElementById('rendaPerp'), '0', 15);
         setCentsInputValue(document.getElementById('rateNomPerp'), '0', 6);
@@ -2788,6 +3060,7 @@
       setCentsInputValue(document.getElementById('rendaPerp'), ex.renda, 15);
       document.getElementById('rateNomTypePerp').value = ex.nomType;
       setCentsInputValue(document.getElementById('rateNomPerp'), ex.nom, 6);
+      syncPresetFromRate('perp', ex.nom, ex.nomType);
       document.getElementById('rateIpcaTypePerp').value = ex.ipcaType;
       setCentsInputValue(document.getElementById('rateIpcaPerp'), ex.ipca, 6);
       document.getElementById('nPerp').value = ex.n;
@@ -3284,6 +3557,7 @@
        ============================================================ */
     const stateDur = {
       activeExample: null,
+      activePreset: null,
       valid: false,
       hasCalculated: false,
       gran: 'anual',
@@ -3323,6 +3597,7 @@
       if (stateDur.activeExample === idx) {
         stateDur.activeExample = null;
         setActiveExampleBtn('exGroupDur', '');
+        clearActivePreset('dur');
         setCentsInputValue(document.getElementById('pvDur'), '0', 15);
         setCentsInputValue(document.getElementById('saqueDur'), '0', 15);
         setCentsInputValue(document.getElementById('rateNomDur'), '0', 6);
@@ -3341,6 +3616,7 @@
       setCentsInputValue(document.getElementById('saqueDur'), ex.saque, 15);
       document.getElementById('rateNomTypeDur').value = ex.nomType;
       setCentsInputValue(document.getElementById('rateNomDur'), ex.nom, 6);
+      syncPresetFromRate('dur', ex.nom, ex.nomType);
       document.getElementById('rateIpcaTypeDur').value = ex.ipcaType;
       setCentsInputValue(document.getElementById('rateIpcaDur'), ex.ipca, 6);
       updateRateHint('NomDur');
@@ -3884,6 +4160,7 @@
        ============================================================ */
     const stateVir = {
       activeExample: null,
+      activePreset: null,
       valid: false,
       hasCalculated: false,
       expanded: false,
@@ -3909,6 +4186,7 @@
       if (stateVir.activeExample === idx) {
         stateVir.activeExample = null;
         setActiveExampleBtn('exGroupVir', '');
+        clearActivePreset('vir');
         setCentsInputValue(document.getElementById('pvVir'), '0', 15);
         setCentsInputValue(document.getElementById('pmtVir'), '0', 15);
         setCentsInputValue(document.getElementById('rateVir'), '0', 6);
@@ -3924,6 +4202,7 @@
       setCentsInputValue(document.getElementById('pmtVir'), ex.pmt, 15);
       document.getElementById('rateTypeVir').value = ex.rateType;
       setCentsInputValue(document.getElementById('rateVir'), ex.rate, 6);
+      syncPresetFromRate('vir', ex.rate, ex.rateType);
       updateRateHint('Vir');
       setInlineAlert('alertVir', '');
       setInlineAlert('warnVir', '');
@@ -3952,9 +4231,16 @@
         setInlineAlert('alertVir', '');
         setInlineAlert('warnVir', '');
 
-        if (pmt <= 0 || rateRaw <= 0) {
+        if (pmt <= 0) {
           stateVir.valid = false;
-          setInlineAlert('alertVir', 'Informe um Aporte mensal e um Rendimento líquido maiores que zero.');
+          setInlineAlert('alertVir', 'Informe um Aporte mensal maior que R$ 0,00.');
+          document.getElementById('emptyVir').style.display = 'block';
+          document.getElementById('resultsVir').style.display = 'none';
+          return;
+        }
+        if (rateRaw <= 0) {
+          stateVir.valid = false;
+          setInlineAlert('alertVir', 'Com rendimento de 0,00% a.a. (Dinheiro Parado), o capital não gera juros e nunca atinge o Ponto da Virada. Selecione Poupança, CDB / Tesouro Selic ou informe uma taxa maior que zero.');
           document.getElementById('emptyVir').style.display = 'block';
           document.getElementById('resultsVir').style.display = 'none';
           return;
@@ -4371,6 +4657,7 @@
     const stateQuit = {
       mode: 'total',
       activeExample: null,
+      activePreset: null,
       valid: false,
       hasCalculated: false,
       chartView: 'nom',
@@ -4419,6 +4706,7 @@
       if (stateQuit.activeExample === idx) {
         stateQuit.activeExample = null;
         setActiveExampleBtn('exGroupQuit', '');
+        clearActivePreset('quit');
         setCentsInputValue(document.getElementById('valDispQuit'), '0', 15);
         setCentsInputValue(document.getElementById('saldoTotalQuit'), '0', 15);
         document.getElementById('nQuit').value = '0';
@@ -4450,6 +4738,7 @@
       setCentsInputValue(document.getElementById('rateDivQuit'), ex.div, 6);
       document.getElementById('rateInvTypeQuit').value = ex.invType;
       setCentsInputValue(document.getElementById('rateInvQuit'), ex.inv, 6);
+      syncPresetFromRate('quit', ex.inv, ex.invType);
       document.getElementById('rateIpcaTypeQuit').value = ex.ipcaType;
       setCentsInputValue(document.getElementById('rateIpcaQuit'), ex.ipca, 6);
       updateTermHint('Quit');
@@ -5025,7 +5314,7 @@
       // Módulo 1: Perpetuidade Real
       bindCentsMask(document.getElementById('pvPerp'), 15, () => { clearActiveExample('perp'); invalidatePerp(); });
       bindCentsMask(document.getElementById('rendaPerp'), 15, () => { clearActiveExample('perp'); invalidatePerp(); });
-      bindCentsMask(document.getElementById('rateNomPerp'), 6, () => { clearActiveExample('perp'); updateRateHint('NomPerp'); invalidatePerp(); });
+      bindCentsMask(document.getElementById('rateNomPerp'), 6, () => { clearActiveExample('perp'); markCustomPreset('perp'); updateRateHint('NomPerp'); invalidatePerp(); });
       bindCentsMask(document.getElementById('rateIpcaPerp'), 6, () => { clearActiveExample('perp'); updateRateHint('IpcaPerp'); invalidatePerp(); });
       bindIntMask(document.getElementById('nPerp'), () => { clearActiveExample('perp'); updateTermHint('Perp'); invalidatePerp(); });
       bindIntMask(document.getElementById('lookupPerp'), updatePerpLookup);
@@ -5036,7 +5325,7 @@
       // Módulo 2: Duração do Patrimônio
       bindCentsMask(document.getElementById('pvDur'), 15, () => { clearActiveExample('dur'); invalidateDur(); });
       bindCentsMask(document.getElementById('saqueDur'), 15, () => { clearActiveExample('dur'); invalidateDur(); });
-      bindCentsMask(document.getElementById('rateNomDur'), 6, () => { clearActiveExample('dur'); updateRateHint('NomDur'); invalidateDur(); });
+      bindCentsMask(document.getElementById('rateNomDur'), 6, () => { clearActiveExample('dur'); markCustomPreset('dur'); updateRateHint('NomDur'); invalidateDur(); });
       bindCentsMask(document.getElementById('rateIpcaDur'), 6, () => { clearActiveExample('dur'); updateRateHint('IpcaDur'); invalidateDur(); });
       bindIntMask(document.getElementById('lookupDur'), updateDurLookup);
       updateRateHint('NomDur');
@@ -5045,7 +5334,7 @@
       // Módulo 3: Ponto da Virada
       bindCentsMask(document.getElementById('pvVir'), 15, () => { clearActiveExample('vir'); invalidateVir(); });
       bindCentsMask(document.getElementById('pmtVir'), 15, () => { clearActiveExample('vir'); invalidateVir(); });
-      bindCentsMask(document.getElementById('rateVir'), 6, () => { clearActiveExample('vir'); updateRateHint('Vir'); invalidateVir(); });
+      bindCentsMask(document.getElementById('rateVir'), 6, () => { clearActiveExample('vir'); markCustomPreset('vir'); updateRateHint('Vir'); invalidateVir(); });
       bindIntMask(document.getElementById('lookupVir'), updateVirLookup);
       updateRateHint('Vir');
 
@@ -5054,7 +5343,7 @@
       bindCentsMask(document.getElementById('saldoTotalQuit'), 15, () => { clearActiveExample('quit'); invalidateQuit(); });
       bindIntMask(document.getElementById('nQuit'), () => { clearActiveExample('quit'); updateTermHint('Quit'); invalidateQuit(); });
       bindCentsMask(document.getElementById('rateDivQuit'), 6, () => { clearActiveExample('quit'); updateRateHint('DivQuit'); invalidateQuit(); });
-      bindCentsMask(document.getElementById('rateInvQuit'), 6, () => { clearActiveExample('quit'); updateRateHint('InvQuit'); invalidateQuit(); });
+      bindCentsMask(document.getElementById('rateInvQuit'), 6, () => { clearActiveExample('quit'); markCustomPreset('quit'); updateRateHint('InvQuit'); invalidateQuit(); });
       bindCentsMask(document.getElementById('rateIpcaQuit'), 6, () => { clearActiveExample('quit'); updateRateHint('IpcaQuit'); invalidateQuit(); });
       bindIntMask(document.getElementById('lookupQuit'), updateQuitLookup);
       updateTermHint('Quit');
